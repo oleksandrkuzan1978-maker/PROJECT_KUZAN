@@ -70,7 +70,15 @@ jobs:
         run: |
           docker compose config --quiet
           docker compose up -d --build --wait --wait-timeout 240
-          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/ -o /dev/null
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 3 http://127.0.0.1:8000/ -o /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose ps -a
+          docker compose logs --tail 60 app
+          exit 1
 
       - name: Run unit and database tests
         run: docker compose exec -T -e RUN_MYSQL_TESTS=1 -e RUN_MONGO_TESTS=1 app python -m pytest -q -p no:cacheprovider
