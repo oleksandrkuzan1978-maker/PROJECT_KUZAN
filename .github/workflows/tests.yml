@@ -1,0 +1,59 @@
+name: Docker tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Reject tracked credentials
+        run: |
+          if git ls-files -- .env config/local_settings.py | grep -q .; then
+            echo "::error::Remove local credentials from Git and rotate exposed passwords."
+            exit 1
+          fi
+
+      - name: Prepare disposable credentials
+        run: |
+          umask 077
+          python - <<'PY'
+          from pathlib import Path
+          import secrets
+          lines = []
+          for line in Path(".env.example").read_text(encoding="utf-8-sig").splitlines():
+              key = line.partition("=")[0]
+              if key.endswith("_PASSWORD"):
+                  line = key + "=" + secrets.token_hex(24)
+              lines.append(line)
+          Path(".env").write_text("\n".join(lines) + "\n")
+          PY
+
+      - name: Download Sakila
+        shell: pwsh
+        run: ./scripts/download_sakila.ps1
+
+      - name: Start services
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 240
+          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/ -o /dev/null
+
+      - name: Run unit and database tests
+        run: docker compose exec -T -e RUN_MYSQL_TESTS=1 -e RUN_MONGO_TESTS=1 app python -m pytest -q -p no:cacheprovider
+
+      - name: Check search and history
+        run: |
+          curl -fsS 'http://127.0.0.1:8000/search?search_type=name&title=academy' -o results.html
+          grep -qi 'ACADEMY DINOSAUR' results.html
+          curl -fsS http://127.0.0.1:8000/recent -o recent.html
+          grep -qi academy recent.html
+
+      - name: Stop disposable services
+        if: always() && hashFiles('docker/mysql/01-schema.sql') != ''
+        run: docker compose down

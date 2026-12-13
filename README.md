@@ -7,6 +7,36 @@ This educational Python application searches the MySQL `sakila` sample database.
 
 MySQL supplies movie data. MongoDB stores search history so users can browse recent and popular searches.
 
+## Docker Desktop quick start
+
+Run these commands in PowerShell from the repository root with Docker Desktop running Linux containers. Docker uses its own MySQL and MongoDB services. The host configuration in `config/local_settings.py` stays outside the image.
+
+1. For a fresh installation, copy `.env.example` to `.env` and set four distinct random passwords. Keep `.env` out of Git. Existing volumes retain their database credentials. Changing the file alone will not rotate them.
+2. Run `.\scripts\download_sakila.ps1` if the schema and data files are missing from `docker/mysql/`.
+3. Start the stack and check the services.
+
+```powershell
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Open [Movie Search](http://127.0.0.1:8000/) or run `docker compose exec app python main.py` for the console. If the web process restarts, inspect `docker compose logs --tail 50 app`.
+
+### Test the Docker installation
+
+The integration tests write and remove a test document in the configured MongoDB database. Use the local development services.
+
+```powershell
+docker compose exec -T -e RUN_MYSQL_TESTS=1 -e RUN_MONGO_TESTS=1 app python -m pytest -q -p no:cacheprovider
+```
+
+Search for `academy` and check [Recent searches](http://127.0.0.1:8000/recent). Run `docker compose down` followed by `docker compose up -d --wait` and check that the search remains visible. Keep the named volumes to retain the data.
+
+### GitHub Actions
+
+The workflow checks for tracked credential files, creates temporary passwords, downloads Sakila, builds the development image and tests both databases, movie search and history. It runs on pushes, pull requests and manual dispatch. The credential check runs after checkout, so check staged files locally before pushing.
+
 ## Project goals
 
 The project demonstrates how to use Python with two types of databases and multiple user interfaces. It covers modular design, parameterized SQL queries, shared search logic, MySQL and MongoDB connections, pagination, page caching, error handling, logging and automated web route tests.
@@ -303,7 +333,6 @@ Logs provide technical details for troubleshooting while keeping user messages c
 - Add `requirements.txt` or `pyproject.toml`.
 - Support user accounts and personal history.
 - Expand unit and integration test coverage.
-- Package the application with Docker.
 - Add sorting and more movie search filters.
 - Move shared history formatting into a dedicated service module.
 

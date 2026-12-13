@@ -4,8 +4,6 @@ Database configuration for Docker environments.
 import os
 from urllib.parse import quote_plus
 
-from config.local_settings import dbconfig, MONGODB_URL_WRITE
-
 # ==========================================
 # MySQL configuration
 # ==========================================
