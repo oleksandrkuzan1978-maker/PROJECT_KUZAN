@@ -83,9 +83,25 @@ jobs:
       - name: Run unit and database tests
         run: docker compose exec -T -e RUN_MYSQL_TESTS=1 -e RUN_MONGO_TESTS=1 app python -m pytest -q -p no:cacheprovider
 
-      - name: Check search and history
+      - name: Build and verify production image
         run: |
-          curl -fsS 'http://127.0.0.1:8000/search?search_type=name&title=academy' -o results.html
+          docker image inspect "$(docker inspect -f '{{.Image}}' kuzan-app)" --format 'Development image (bytes) {{.Size}}'
+          export KUZAN_BUILD_TARGET=production
+          docker compose up -d --no-deps --build --force-recreate app
+          docker image inspect "$(docker inspect -f '{{.Image}}' kuzan-app)" --format 'Production image (bytes) {{.Size}}'
+          docker compose exec -T app python -m pip check
+          docker compose exec -T app python - <<'PY'
+          from importlib.util import find_spec
+          from pathlib import Path
+          import app, uvicorn, ui.console
+          assert not Path("/app/tests").exists()
+          for name in ("pytest", "httpx", "numpy", "pandas", "flask"):
+              assert find_spec(name) is None, name
+          PY
+
+      - name: Check production search and history
+        run: |
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 2 --max-time 10 'http://127.0.0.1:8000/search?search_type=name&title=academy' -o results.html
           grep -qi 'ACADEMY DINOSAUR' results.html
           curl -fsS http://127.0.0.1:8000/recent -o recent.html
           grep -qi academy recent.html

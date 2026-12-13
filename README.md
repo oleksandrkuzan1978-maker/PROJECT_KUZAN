@@ -33,9 +33,13 @@ docker compose exec -T -e RUN_MYSQL_TESTS=1 -e RUN_MONGO_TESTS=1 app python -m p
 
 Search for `academy` and check [Recent searches](http://127.0.0.1:8000/recent). Run `docker compose down` followed by `docker compose up -d --wait` and check that the search remains visible. Keep the named volumes to retain the data.
 
+### Production image
+
+The default Compose build includes the test suite. To build the smaller runtime image separately without replacing any running containers, use `docker build --target production -t kuzan-app:production .`. To select that stage in Compose, set `KUZAN_BUILD_TARGET=production` before rebuilding. Unset the variable and rebuild to restore the development tools.
+
 ### GitHub Actions
 
-The workflow checks for tracked credential files, creates temporary passwords, downloads Sakila, builds the development image and tests both databases, movie search and history. It runs on pushes, pull requests and manual dispatch. The credential check runs after checkout, so check staged files locally before pushing.
+The workflow checks for tracked credential files, creates temporary passwords, downloads Sakila, runs database tests in the development image and verifies search and history in the production image. The build log reports both image sizes in bytes. It runs on pushes, pull requests and manual dispatch. The credential check runs after checkout, so check staged files locally before pushing.
 
 ## Project goals
 

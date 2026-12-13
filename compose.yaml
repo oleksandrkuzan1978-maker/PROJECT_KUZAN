@@ -91,7 +91,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      target: development
+      target: ${KUZAN_BUILD_TARGET:-development}
 
     container_name: kuzan-app
 
