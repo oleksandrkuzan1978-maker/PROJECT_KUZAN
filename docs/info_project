@@ -1,8 +1,8 @@
-В терминале Git Bash проект из его директории запускается командой kuzrun
+From the project directory in Git Bash, run kuzrun
 
 
 
-# Запрос в MongoDB с использованием оконной функции (получение пяти последних уникальных запросов)
+# MongoDB window function query (retrieve the five most recent distinct searches)
 result = client['ich_edit']['final_project_060326_ptm_oleksandr_kuzan'].aggregate([
     {
         '$setWindowFields': {

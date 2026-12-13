@@ -1,9 +1,9 @@
-"""Постраничное отображение результатов поиска в консоли.
+"""Display paginated search results in the console.
 
-Модуль получает страницы результатов через переданную функцию
-выборки, кеширует уже просмотренные страницы и выводит данные
-в виде таблицы. Также обрабатывает переходы между страницами,
-возврат к поиску или главному меню и завершение приложения.
+This module loads pages using the supplied fetch function
+caches previously viewed pages and displays results
+in a table. It also handles page navigation,
+returning to search or the main menu and exiting.
 """
 
 import logging
@@ -30,7 +30,7 @@ PAGE_SIZE = 10
 
 
 def clear_screen() -> None:
-    """Очищает экран терминала."""
+    """Clear the terminal screen."""
 
     print("\033[2J\033[3J\033[H", end="", flush=True)
 
@@ -38,31 +38,31 @@ def clear_screen() -> None:
 @funclog
 def get_navigation(pages: int) -> tuple[str, None | int] | None:
     """
-       Запрашивает команду постраничной навигации.
+       Prompt for a navigation command.
 
-       Позволяет перейти вперёд или назад, открыть страницу по
-       номеру, вернуться к новому поиску либо завершить приложение.
-       Некорректный ввод запрашивается повторно.
+       Move forward or back, open a page by
+       number, start another search or quit.
+       Prompt again after invalid input.
 
        Args:
-           pages: Общее количество доступных страниц.
+           pages: Total number of available pages.
 
        Returns:
-           Кортеж (action, value), где action принимает значение:
+           Tuple (action, value), where action is one of:
 
-           - «next» — следующая страница;
-           - «prev» — предыдущая страница;
-           - «goto» — переход к странице с номером value;
-           - «search» — возврат к новому поиску;
-           - "menu", None — вернуться в главное меню;
-           - «exit» — завершение приложения.
+           - "next" — next page;
+           - "prev" — previous page;
+           - "goto" — open page value;
+           - "search" — start a new search;
+           - "menu", None — return to the main menu;
+           - "exit" — exit the application.
 
-           Для всех действий, кроме «goto», значение value равно None.
+           For all actions except "goto", value is None.
        """
     while True:
 
         print(
-            "\nНажмите "
+            "\nPress "
             + Fore.YELLOW + "[n]"
             + Style.RESET_ALL + Fore.WHITE + " — next, "
             + Fore.YELLOW + "[p]"
@@ -117,41 +117,41 @@ def show_paginated_results(
         title: str,
         genre: str | None = None,
 ) -> str:
-    """Отображает результаты поиска с постраничной навигацией.
+    """Display search results with page navigation.
 
-        Для каждой новой страницы вычисляет смещение и вызывает функцию
-        выборки с постоянными аргументами, размером страницы и смещением.
-        Полученный результат сохраняется в локальном кеше, поэтому при
-        повторном открытии просмотренной страницы запрос не выполняется.
+        Calculate the offset for each new page and call the fetch
+        function with fixed arguments, page size and offset.
+        Cache results locally so revisiting a page
+        does not trigger another query.
 
-        Переход вперёд с последней страницы открывает первую, а переход
-        назад с первой страницы — последнюю.
+        Moving forward from the last page opens the first
+        Moving back from the first page opens the last.
 
         Args:
             fetch_function:
-                Функция получения одной страницы результатов. После
-                аргументов из ``fetch_args`` должна принимать значения
-                ``limit`` и ``offset``.
+                Function that fetches one page of results. After
+                the arguments in ``fetch_args``, it must accept
+                ``limit`` and ``offset``.
             fetch_args:
-                Постоянные позиционные аргументы функции выборки без
-                значений ``limit`` и ``offset``.
+                Fixed positional arguments for the fetch function
+                excluding ``limit`` and ``offset``.
             total:
-                Общее количество найденных фильмов.
+                Total number of matching movies.
             title:
-                Заголовок, отображаемый перед таблицей результатов.
+                Heading displayed above the results table.
             genre:
-                Название выбранного жанра. Для поиска по названию фильма
-                равно ``None``.
+                Name of the selected genre. For title searches
+                this is ``None``.
 
         Returns:
-            Строку, обозначающую выбранное пользователем действие:
+            String identifying the selected action:
 
-            - ``"search"`` — изменить параметры поиска;
-            - ``"menu"`` — вернуться в главное меню;
-            - ``"exit"`` — завершить приложение.
+            - ``"search"`` — change search parameters;
+            - ``"menu"`` — return to the main menu;
+            - ``"exit"`` — exit the application.
         """
 
-    page_cache = {}  # Кеш для просмотренных страниц (для сокращения кол-ва SQL-запросов при пагинации)
+    page_cache = {}  # Cache viewed pages (reduce SQL queries during pagination)
 
     pages = (total + PAGE_SIZE - 1) // PAGE_SIZE
     page = 1
@@ -162,8 +162,8 @@ def show_paginated_results(
 
         print(Fore.YELLOW + title)
         offset = (page - 1) * PAGE_SIZE
-
-        if page not in page_cache:  # Кеширование страниц с результатами
+        if page not in page_cache:
+            # Cache result pages
             page_cache[page] = fetch_function(*fetch_args, PAGE_SIZE, offset)
         rows, headers = page_cache[page]
 
@@ -175,7 +175,7 @@ def show_paginated_results(
         print(f"Page {page} of {pages}")
 
         logger.debug(
-            "Показана страница результатов: "
+            "Displayed results page: "
             "page=%d, pages=%d, rows=%d, offset=%d",
             page,
             pages,
@@ -186,7 +186,7 @@ def show_paginated_results(
         action, value = get_navigation(pages)
 
         logger.debug(
-            "Получена команда навигации: action=%s, value=%s",
+            "Received navigation command: action=%s, value=%s",
             action,
             value,
         )

@@ -1,141 +1,111 @@
 # Sakila Movie Search
 
-Учебное приложение для поиска фильмов в демонстрационной базе данных MySQL
-`sakila`. Проект предоставляет два интерфейса к общей бизнес-логике:
+This educational Python application searches the MySQL `sakila` sample database. Two interfaces share the same search logic.
 
-- консольное приложение;
-- веб-приложение на FastAPI и Jinja2.
+- A console application
+- A web application built with FastAPI and Jinja2
 
-Поисковые данные берутся из MySQL, а история запросов сохраняется в MongoDB.
-Пользователь может просматривать последние и наиболее популярные запросы.
+MySQL supplies movie data. MongoDB stores search history so users can browse recent and popular searches.
 
-## Цель проекта
+## Project goals
 
-Цель проекта — показать практическое применение Python для работы сразу с
-двумя типами баз данных и несколькими пользовательскими интерфейсами.
+The project demonstrates how to use Python with two types of databases and multiple user interfaces. It covers modular design, parameterized SQL queries, shared search logic, MySQL and MongoDB connections, pagination, page caching, error handling, logging and automated web route tests.
 
-В проекте реализованы:
+## Features
 
-- разделение приложения на модули;
-- параметризованные SQL-запросы;
-- повторное использование общей логики консолью и веб-интерфейсом;
-- работа с MySQL и MongoDB;
-- постраничный вывод результатов;
-- кеширование просмотренных страниц;
-- обработка и журналирование ошибок;
-- автоматические тесты веб-маршрутов.
+- Search by full or partial title or by genre and release year range.
+- Validate user input and browse results in pages of 10 movies.
+- Cache previously viewed pages in the console.
+- Save search history to the primary MongoDB database and optionally to Atlas.
+- View the five most popular searches and the five most recent distinct searches.
+- Use a color-coded console or responsive HTML pages.
+- Display clear messages for MySQL, MongoDB and HTTP errors.
+- Log events separately by severity.
 
-## Возможности
-
-- поиск фильмов по полному названию или его части;
-- поиск по жанру и диапазону годов выпуска;
-- проверка пользовательского ввода;
-- вывод результатов страницами по 10 фильмов;
-- переход между страницами результатов;
-- кеширование просмотренных страниц в консольной версии;
-- сохранение истории в основную MongoDB и, при необходимости, в Atlas;
-- вывод пяти самых популярных запросов;
-- вывод пяти последних уникальных запросов;
-- консольный интерфейс с цветным форматированием;
-- веб-интерфейс с адаптивными HTML-шаблонами;
-- понятные сообщения при ошибках MySQL, MongoDB и HTTP-запросов;
-- раздельное журналирование событий разных уровней.
-
-## Технологии
+## Technology stack
 
 - Python 3.10+
-- MySQL и демонстрационная база `sakila`
-- MongoDB и MongoDB Atlas
-- FastAPI
-- Uvicorn
-- Jinja2
-- MySQL Connector/Python
-- PyMongo
-- Colorama и Colorlog
-- Tabulate
+- MySQL with the `sakila` sample database and MySQL Connector/Python
+- MongoDB, MongoDB Atlas and PyMongo
+- FastAPI, Uvicorn and Jinja2
+- Colorama, Colorlog and Tabulate
 - Pytest
 
-## Архитектура проекта
+## Project structure
 
 ```text
 PROJECT_KUZAN/
-├── main.py                       # точка входа консольной версии
-├── app.py                        # FastAPI-приложение и веб-маршруты
+├── main.py                       # Console entry point
+├── app.py                        # FastAPI application and routes
 ├── config/
-│   └── local_settings.py         # локальные параметры подключений
+│   └── local_settings.py         # Local connection settings
 ├── database/
-│   ├── connection.py             # создание соединения с MySQL
-│   ├── executor.py               # выполнение SELECT-запросов
-│   ├── film_service.py           # операции поиска фильмов
-│   ├── mongo_connection.py       # подключения и коллекции MongoDB
-│   ├── mongo_history_write.py    # запись и чтение истории MongoDB
-│   └── queries.py                # параметризованные SQL-запросы
+│   ├── connection.py             # MySQL connections
+│   ├── executor.py               # SELECT query execution
+│   ├── film_service.py           # Movie search operations
+│   ├── mongo_connection.py       # MongoDB connections and collections
+│   ├── mongo_history_write.py    # MongoDB history reads and writes
+│   └── queries.py                # Parameterized SQL queries
 ├── ui/
-│   ├── console.py                # консольное меню и сценарии поиска
-│   ├── input_helpers.py          # ввод и проверка данных
-│   ├── pagination.py             # пагинация и кеш страниц
-│   └── history_view.py           # отображение истории в консоли
+│   ├── console.py                # Console menu and searches
+│   ├── input_helpers.py          # Input and validation
+│   ├── pagination.py             # Pagination and page cache
+│   └── history_view.py           # Console history display
 ├── utils/
-│   ├── exceptions.py             # исключения приложения
-│   └── logger_config.py          # настройка журналирования
+│   ├── exceptions.py             # Application exceptions
+│   └── logger_config.py          # Logging configuration
 ├── templates/
-│   ├── base.html                 # общий каркас веб-страниц
-│   ├── index.html                # форма поиска
-│   ├── results.html              # результаты поиска
-│   ├── popular_queries.html      # популярные запросы
-│   ├── recent_queries.html       # последние запросы
-│   └── error.html                # страницы ошибок
+│   ├── base.html                 # Shared page layout
+│   ├── index.html                # Search form
+│   ├── results.html              # Search results
+│   ├── popular_queries.html      # Popular searches
+│   ├── recent_queries.html       # Recent searches
+│   └── error.html                # Error pages
 ├── tests/
-│   ├── test_web.py               # автоматические веб-тесты
-│   ├── test_connection.py        # примеры проверок подключений
-│   └── test_mongo.py             # диагностическая проверка MongoDB
-└── logs/                          # журналы локальной работы
+│   ├── test_web.py               # Automated web tests
+│   ├── test_connection.py        # Connection checks
+│   └── test_mongo.py             # MongoDB diagnostics
+└── logs/                          # Local logs
 ```
 
-### Направление зависимостей
+### Dependencies
 
 ```text
-Консоль: main.py → ui → database → MySQL / MongoDB
+Console: main.py → ui → database → MySQL / MongoDB
 
-Веб:     app.py  → database → MySQL / MongoDB
+Web:     app.py  → database → MySQL / MongoDB
                     ↓
                  templates
 ```
 
-Оба интерфейса используют общий слой `database`. SQL-запросы не выполняются
-непосредственно в консольном или веб-интерфейсе.
+Both interfaces use the shared `database` layer, which handles all SQL execution.
 
-## Как выполняется поиск
+## How a search works
 
-```text
-1. Пользователь вводит название либо выбирает жанр и годы.
-2. Интерфейс проверяет входные данные.
-3. film_service.py запрашивает количество найденных фильмов.
-4. executor.py выполняет параметризованный SQL-запрос к MySQL.
-5. Интерфейс получает одну страницу результатов.
-6. Параметры поиска и количество результатов сохраняются в MongoDB.
-7. Пользователь просматривает результаты и переходит между страницами.
-```
+1. The user enters a title or chooses a genre and a year range.
+2. The interface validates the input.
+3. `film_service.py` requests the number of matching movies.
+4. `executor.py` runs a parameterized SQL query against MySQL.
+5. The interface receives one page of results.
+6. MongoDB stores the search parameters and result count.
+7. The user browses the results and moves between pages.
 
-История сохраняется только при открытии первой страницы, поэтому переходы по
-пагинации не увеличивают статистику популярности одного и того же поиска.
+The application records a search only when loading the first page. Browsing subsequent pages does not inflate popularity counts.
 
-## Работа с MySQL
+## MySQL
 
-База MySQL `sakila` является основным источником данных о фильмах.
+The MySQL `sakila` database is the primary source of movie data.
 
-- `queries.py` хранит тексты SQL-запросов;
-- `connection.py` создаёт соединение;
-- `executor.py` выполняет запрос и возвращает строки с заголовками;
-- `film_service.py` предоставляет интерфейсам понятные операции, например
-  `count_films_by_name()` и `get_films_by_genre()`.
+- `queries.py` defines the SQL queries.
+- `connection.py` opens a connection.
+- `executor.py` runs queries and returns rows with column headers.
+- `film_service.py` exposes operations such as `count_films_by_name()` and `get_films_by_genre()`.
 
-Пользовательские значения передаются в SQL отдельно от текста запроса. Это
-уменьшает риск SQL-инъекций.
+The application passes user input separately from the SQL text to reduce the risk of SQL injection.
 
-## Работа с MongoDB
+## MongoDB
 
-MongoDB хранит историю поиска в виде документов:
+MongoDB stores each search as a document.
 
 ```python
 {
@@ -146,75 +116,63 @@ MongoDB хранит историю поиска в виде документо�
 }
 ```
 
-При запуске приложения создаются долгоживущие объекты `MongoClient`, которые
-повторно используют пулы соединений. При завершении приложения клиенты
-закрываются:
+The application creates long-lived `MongoClient` instances at startup, reuses their connection pools and closes the clients at shutdown. The console manages this lifecycle with `try/finally` in `main.py`. The web application uses FastAPI's `lifespan`.
 
-- консольная версия управляет ими через `try/finally` в `main.py`;
-- веб-версия использует механизм `lifespan` FastAPI.
+`USE_MAIN_MONGODB` and `USE_MONGODB_ATLAS` independently control the primary database and Atlas. The application writes to every enabled database. It reads history from the primary database when enabled and otherwise from Atlas. With both disabled, movie searches still work and history stays empty.
 
-Основная MongoDB и Atlas включаются независимо параметрами
-`USE_MAIN_MONGODB` и `USE_MONGODB_ATLAS`. Запись выполняется во все включённые
-базы. Для чтения истории сначала используется основная база, а при её
-отключении — Atlas. Если отключены обе базы, поиск фильмов продолжает работать,
-а история остаётся пустой.
+## Web routes
 
-## Веб-маршруты
-
-| Метод | Маршрут | Назначение |
+| Method | Route | Purpose |
 |---|---|---|
-| `GET` | `/` | форма поиска |
-| `GET` | `/search` | поиск и постраничный вывод результатов |
-| `GET` | `/popular` | пять популярных запросов |
-| `GET` | `/recent` | пять последних уникальных запросов |
-| `GET` | `/docs` | автоматически созданная документация FastAPI |
+| `GET` | `/` | Search form |
+| `GET` | `/search` | Search and paginated results |
+| `GET` | `/popular` | Five most popular searches |
+| `GET` | `/recent` | Five most recent distinct searches |
+| `GET` | `/docs` | Automatically generated FastAPI documentation |
 
-Jinja2 получает данные из Python и формирует итоговые HTML-страницы. Общий
-шаблон `base.html` содержит навигацию, стили и нижнюю часть страницы.
+Jinja2 renders HTML pages from Python data. The shared `base.html` template provides navigation, styles and the footer.
 
-## Требования
+## Requirements
 
-Перед запуском необходимы:
+1. Python 3.10 or later
+2. MySQL with the `sakila` sample database installed
+3. MongoDB with read and write access for search history
+4. A MongoDB Atlas connection string if writing to Atlas
 
-1. Python 3.10 или новее.
-2. MySQL с установленной демонстрационной базой `sakila`.
-3. MongoDB с правами чтения и записи.
-4. При использовании резервной записи — строка подключения MongoDB Atlas.
+## Installation
 
-## Установка
-
-Клонируйте репозиторий и перейдите в каталог проекта:
+Clone the repository and open the project directory.
 
 ```bash
 git clone <repository-url>
 cd PROJECT_KUZAN
 ```
 
-Создайте виртуальное окружение.
+Create and activate a virtual environment.
 
-Windows PowerShell:
+### Windows PowerShell
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Linux или macOS:
+### Linux or macOS
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Установите зависимости:
+Install the dependencies.
 
 ```bash
 python -m pip install mysql-connector-python pymongo colorama colorlog tabulate fastapi uvicorn jinja2 pytest httpx
 ```
 
-## Конфигурация
+## Configuration
 
-Создайте файл `config/local_settings.py`:
+Create `config/local_settings.py`.
 
 ```python
 dbconfig = {
@@ -232,98 +190,83 @@ USE_MAIN_MONGODB = True
 USE_MONGODB_ATLAS = True
 ```
 
-Доступны четыре режима:
+Choose one of four history settings.
 
 ```python
-# Основная MongoDB и Atlas
+# Primary MongoDB and Atlas
 USE_MAIN_MONGODB = True
 USE_MONGODB_ATLAS = True
 
-# Только основная MongoDB
+# Primary MongoDB only
 USE_MAIN_MONGODB = True
 USE_MONGODB_ATLAS = False
 
-# Только Atlas
+# Atlas only
 USE_MAIN_MONGODB = False
 USE_MONGODB_ATLAS = True
 
-# История полностью отключена
+# History disabled
 USE_MAIN_MONGODB = False
 USE_MONGODB_ATLAS = False
 ```
 
-Изменения настроек применяются при следующем запуске приложения.
+Restart the application to apply changes. The `DB_NAME` and `COLLECTION_NAME` constants in `database/mongo_connection.py` define the MongoDB database and collection names.
 
-Названия MongoDB-базы и коллекции задаются константами `DB_NAME` и
-`COLLECTION_NAME` в `database/mongo_connection.py`.
+> Keep real passwords and connection strings private. Git ignores `config/` and `logs/`.
 
-> Не публикуйте реальные пароли и строки подключения. Каталоги `config/` и
-> `logs/` исключены из Git.
-
-## Запуск консольной версии
+## Run the console application
 
 ```bash
 python main.py
 ```
 
-После запуска пользователь получает меню поиска и просмотра истории. Команда
-`q` завершает программу и закрывает MongoDB-клиенты.
+The main menu offers movie search and history. Enter `q` to quit and close MongoDB clients.
 
-## Запуск веб-версии
+## Run the web application
 
 ```bash
 python -m uvicorn app:app --reload
 ```
 
-После запуска откройте:
+Open the following address in a browser.
 
 ```text
 http://127.0.0.1:8000
 ```
 
-Параметр `--reload` подходит для разработки: сервер автоматически
-перезапускается после изменения исходного кода.
+During development, `--reload` automatically restarts the server after source code changes.
 
-## Тестирование
+## Testing
 
-Основные веб-тесты:
+Run the main web tests.
 
 ```bash
 python -m pytest tests/test_web.py -v
 ```
 
-Тесты используют `TestClient` FastAPI и подменяют обращения к внешним базам,
-поэтому проверяют маршрутизацию, валидацию, пагинацию, формирование истории и
-рендеринг страниц независимо от доступности MySQL и MongoDB.
+The tests use FastAPI's `TestClient` and replace external database calls with test doubles. They verify routing, validation, pagination, history records and page rendering independently of MySQL and MongoDB availability.
 
-Проверяемые сценарии включают:
+The tests cover the following scenarios.
 
-- вывод жанров и диапазона годов;
-- поиск по названию;
-- поиск по жанру и годам;
-- ограничение годов диапазоном базы;
-- отклонение неправильного ввода;
-- правильный `OFFSET` при пагинации;
-- отображение популярных и последних запросов;
-- открытие и закрытие MongoDB в жизненном цикле веб-приложения.
+- Display genres and year ranges.
+- Search by title or by genre and year range.
+- Limit years to the available range and reject invalid input.
+- Calculate the correct `OFFSET` for each page.
+- Show popular and recent searches.
+- Open and close MongoDB clients during the web application lifecycle.
 
-`test_connection.py` и `test_mongo.py` содержат диагностические проверки.
-Некоторые из них требуют реальных подключений и могут изменять тестовые данные.
+`test_connection.py` and `test_mongo.py` include diagnostic checks. Some integration tests require live connections and may modify test data.
 
-## Обработка ошибок
+## Error handling
 
-- ошибки недоступности внешнего сервиса преобразуются в
-  `ServiceUnavailableError`;
-- ошибки MySQL и MongoDB журналируются;
-- консоль показывает понятное текстовое сообщение;
-- веб-версия формирует HTML-страницу с соответствующим HTTP-статусом;
-- ошибка сохранения истории не отменяет уже выполненный поиск фильма;
-- закрытие MongoDB выполняется в `finally`, поэтому ресурсы освобождаются и
-  после ошибки.
+- The application converts service outages to `ServiceUnavailableError` and logs MySQL and MongoDB errors.
+- The console displays a plain-language message. The web interface renders an HTML error page with the appropriate HTTP status.
+- A failed history write leaves the movie search results available.
+- The console closes MongoDB clients in `finally` even after an error.
 
-## Журналирование
+## Logging
 
-Консольная версия создаёт журналы:
+The console application creates these logs.
 
 ```text
 logs/
@@ -332,84 +275,69 @@ logs/
 └── errors.log
 ```
 
-Журналы помогают отделить пользовательское сообщение от технических сведений,
-необходимых разработчику для диагностики.
+Logs provide technical details for troubleshooting while keeping user messages concise.
 
-## Ключевые решения проекта
+## Key design decisions
 
-1. **Разделение ответственности.** Интерфейсы отвечают за ввод и вывод, а
-   слой `database` — за работу с данными.
-2. **Параметризованные SQL-запросы.** Значения пользователя не объединяются с
-   SQL простой конкатенацией строк.
-3. **Один MongoClient на адрес.** Пул соединений повторно используется в
-   течение работы приложения.
-4. **Гарантированное освобождение ресурсов.** Клиенты закрываются через
-   `finally` или FastAPI `lifespan`.
-5. **Независимость основного поиска от истории.** Недоступность MongoDB при
-   записи не должна блокировать поиск в MySQL.
-6. **Пагинация.** Приложение не загружает все найденные фильмы за один раз.
-7. **Кеш консольных страниц.** Повторное открытие просмотренной страницы не
-   требует повторного SQL-запроса.
+1. **Separation of concerns.** Interfaces handle input and output. The `database` layer manages data access.
+2. **Parameterized SQL.** The application binds user values separately from query text.
+3. **One MongoClient per address.** Each client reuses its connection pool throughout the session.
+4. **Resource cleanup.** The console uses `finally` and the web application uses FastAPI's `lifespan` to close clients.
+5. **Independent search and history.** A MongoDB write failure does not block a MySQL search.
+6. **Pagination.** The application fetches one page of matching movies at a time.
+7. **Console page cache.** Revisiting a cached page requires no additional SQL query.
 
-## Ограничения и возможное развитие
+## Limitations and future work
 
-Текущие ограничения:
+### Current limitations
 
-- приложение рассчитано на структуру базы `sakila`;
-- отсутствуют регистрация и аутентификация пользователей;
-- история является общей для всех пользователей;
-- конфигурация хранится в локальном Python-файле;
-- веб-интерфейс использует синхронные драйверы баз данных.
+- The application assumes the `sakila` schema.
+- There is no user registration or authentication.
+- All users share search history.
+- A local Python file stores configuration.
+- The web interface uses synchronous database drivers.
 
-Возможные улучшения:
+### Possible improvements
 
-- перенести настройки в переменные окружения;
-- добавить `requirements.txt` или `pyproject.toml`;
-- добавить пользователей и персональную историю;
-- расширить набор модульных и интеграционных тестов;
-- контейнеризировать приложение с помощью Docker;
-- добавить сортировку фильмов и дополнительные критерии поиска;
-- вынести общую логику форматирования истории из интерфейсов в отдельный
-  сервисный модуль.
+- Move configuration to environment variables.
+- Add `requirements.txt` or `pyproject.toml`.
+- Support user accounts and personal history.
+- Expand unit and integration test coverage.
+- Package the application with Docker.
+- Add sorting and more movie search filters.
+- Move shared history formatting into a dedicated service module.
 
-## Сценарий презентации проекта
+## Project presentation outline
 
-### 1. Постановка задачи
+### 1. Introduce the problem
 
-> Цель проекта — создать приложение для поиска фильмов в MySQL `sakila` с
-> консольным и веб-интерфейсом, а также сохранять статистику поиска в MongoDB.
+> Build a console and web application that searches movies in MySQL's `sakila` database and records search statistics in MongoDB.
 
-### 2. Демонстрация возможностей
+### 2. Demonstrate the features
 
-1. Выполнить поиск фильма по части названия.
-2. Показать количество результатов и переход на следующую страницу.
-3. Выполнить поиск по жанру и диапазону годов.
-4. Открыть страницы популярных и последних запросов.
-5. При необходимости показать аналогичные действия в консоли.
+1. Search for part of a movie title.
+2. Show the result count and move to the next page.
+3. Search by genre and year range.
+4. Open the popular and recent search pages.
+5. Optionally repeat these steps in the console.
 
-### 3. Объяснение архитектуры
+### 3. Explain the architecture
 
-> Оба интерфейса используют общий слой работы с базами данных. SQL хранится
-> отдельно от пользовательского интерфейса. MySQL является источником фильмов,
-> а MongoDB хранит историю и статистику запросов.
+> Both interfaces share a database layer that keeps SQL separate from the user interface. MySQL supplies movie data. MongoDB stores search history and statistics.
 
-### 4. Важные технические решения
+### 4. Discuss technical decisions
 
-- параметры поиска передаются в SQL безопасным способом;
-- результаты выводятся страницами;
-- MongoClient и его пул используются повторно;
-- подключение открывается и закрывается вместе с приложением;
-- ошибки внешних сервисов преобразуются в понятные сообщения;
-- веб-маршруты проверяются автоматическими тестами.
+- Bind search parameters in SQL queries.
+- Display results one page at a time.
+- Reuse MongoClient and its connection pool.
+- Manage connections throughout the application lifecycle.
+- Explain external service errors in plain language.
+- Test web routes automatically.
 
-### 5. Завершение
+### 5. Conclude
 
-> Проект демонстрирует модульную архитектуру Python-приложения, совместную
-> работу реляционной и документной баз данных, создание двух интерфейсов и
-> практическое применение обработки ошибок, логирования, тестирования и
-> управления ресурсами.
+> The project demonstrates modular Python design, two user interfaces and the use of relational and document databases together. It also shows how to handle errors, log events, test routes and manage resources.
 
-## Лицензия
+## License
 
-Лицензия проекта пока не указана. Перед публичным распространением следует
-добавить файл `LICENSE`.
+The project has no specified license yet. Add a `LICENSE` file before public distribution.

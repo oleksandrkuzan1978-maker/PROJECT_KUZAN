@@ -1,8 +1,8 @@
-"""Пользовательские исключения приложения."""
+"""Custom application exceptions."""
 
 
 class ServiceUnavailableError(Exception):
-    """Возникает, когда внешний сервис приложения недоступен."""
+    """Raised when an external service is unavailable."""
 
     def __init__(self, service: str) -> None:
         self.service = service

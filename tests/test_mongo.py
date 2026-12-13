@@ -1,7 +1,7 @@
-"""Необязательные интеграционные тесты реальной MongoDB.
+"""Optional integration tests against a live instance of MongoDB.
 
-По умолчанию тесты пропускаются. Для явного запуска задайте переменную
-окружения ``RUN_MONGO_TESTS=1`` и выполните:
+These tests are skipped by default. To enable them, set the environment
+variable ``RUN_MONGO_TESTS=1`` and run:
 
     python -m pytest tests/test_mongo.py -v
 """
@@ -17,13 +17,13 @@ from database.mongo_connection import DB_NAME
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_MONGO_TESTS") != "1",
-    reason="Для запуска требуется RUN_MONGO_TESTS=1",
+    reason="Requires RUN_MONGO_TESTS=1",
 )
 
 TEST_COLLECTION_NAME = "connection_test"
 
 def test_mongodb_connection() -> None:
-    """Проверяет доступность настроенного сервера MongoDB."""
+    """Check availability of the configured server for MongoDB."""
 
     with MongoClient(
         MONGODB_URL_WRITE,
@@ -36,7 +36,7 @@ def test_mongodb_connection() -> None:
 
 
 def test_mongodb_write_access() -> None:
-    """Проверяет запись и удаляет созданный тестовый документ."""
+    """Test writes and remove the test document."""
 
     document = {
         "test": "connection",

@@ -1,5 +1,5 @@
-"""Создание, получение и закрытие подключений MongoDB."""
-
+"""Create, retrieve and close MongoDB connections."""
+import os
 import logging
 from functools import wraps
 
@@ -15,8 +15,8 @@ from config.local_settings import (
 )
 from utils.exceptions import ServiceUnavailableError
 
-DB_NAME = "ich_edit"
-COLLECTION_NAME = "final_project_060326_ptm_oleksandr_kuzan"
+DB_NAME = os.getenv("MONGO_DATABASE", "ich_edit",)
+COLLECTION_NAME = os.getenv("MONGO_COLLECTION", "final_project_060326_ptm_oleksandr_kuzan",)
 
 client_write: MongoClient | None = None
 client_atlas: MongoClient | None = None
@@ -28,17 +28,17 @@ logger = logging.getLogger(__name__)
 
 
 def mongo_errors(func):
-    """Перехватывает ошибки операций MongoDB."""
+    """Catch errors during MongoDB operations."""
 
     @wraps(func)
     def wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
         except ConnectionFailure as error:
-            logger.exception("Не удалось подключиться к MongoDB")
+            logger.exception("Could not connect to MongoDB")
             raise ServiceUnavailableError("MongoDB") from error
         except PyMongoError:
-            logger.exception("Ошибка при выполнении операции в MongoDB")
+            logger.exception("Operation failed in MongoDB")
             raise
 
     return wrapper
@@ -46,7 +46,7 @@ def mongo_errors(func):
 
 @mongo_errors
 def open_mongo_connections() -> None:
-    """Создаёт только включённые подключения MongoDB."""
+    """Create only enabled MongoDB connections."""
 
     global client_write
     global client_atlas
@@ -72,7 +72,7 @@ def open_mongo_connections() -> None:
 
 
 def close_mongo_connections() -> None:
-    """Закрывает созданные клиенты MongoDB и очищает их значения."""
+    """Close MongoDB clients and clear their references."""
 
     global client_write
     global client_atlas
@@ -92,7 +92,7 @@ def close_mongo_connections() -> None:
 
 
 def get_write_collections() -> list[Collection]:
-    """Возвращает все включённые коллекции для записи."""
+    """Return all enabled collections for writing."""
 
     collections = []
 
@@ -106,7 +106,7 @@ def get_write_collections() -> list[Collection]:
 
 
 def get_read_collection() -> Collection | None:
-    """Возвращает основную коллекцию или Atlas, если основная отключена."""
+    """Return the primary collection or Atlas if the primary is disabled."""
 
     if collection_write is not None:
         return collection_write

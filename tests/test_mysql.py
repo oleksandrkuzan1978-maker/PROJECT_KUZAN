@@ -1,6 +1,6 @@
-"""Необязательный тест реального подключения к MySQL.
+"""Optional live connection test for MySQL.
 
-Для запуска задайте ``RUN_MYSQL_TESTS=1`` и выполните:
+To enable it, set ``RUN_MYSQL_TESTS=1`` and run:
 
     python -m pytest tests/test_mysql.py -v
 """
@@ -14,12 +14,12 @@ from database.connection import get_connection
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_MYSQL_TESTS") != "1",
-    reason="Для запуска требуется RUN_MYSQL_TESTS=1",
+    reason="Requires RUN_MYSQL_TESTS=1",
 )
 
 
 def test_mysql_connection() -> None:
-    """Проверяет создание и последующее закрытие соединения MySQL."""
+    """Open and close a connection to MySQL."""
 
     connection = get_connection()
 

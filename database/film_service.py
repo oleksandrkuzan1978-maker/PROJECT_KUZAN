@@ -1,9 +1,9 @@
 """
-Сервисные операции для поиска фильмов.
+Movie search services.
 
-Модуль предоставляет пользовательскому интерфейсу предметные
-функции поиска и скрывает SQL-запросы, управление соединениями
-и извлечение результатов из курсора.
+This module exposes search functions to the user interface
+and handles SQL queries, connection management
+and fetching results from the cursor.
 """
 
 from typing import Any, TypeAlias
@@ -27,10 +27,10 @@ QueryResult: TypeAlias = tuple[
 ]
 
 
-# Приватная ф-ция осуществляет соединение
+# Private connection helper
 @funclog
 def _execute(query: str, *params: Any) -> QueryResult:
-    """Выполняет SELECT-запрос и возвращает строки с заголовками."""
+    """Run a SELECT query and return rows with column headers."""
 
     with get_connection() as connection:
         with connection.cursor() as  cursor:
@@ -45,7 +45,7 @@ def _get_count(
     query: str,
     *params: Any,
 ) -> int:
-    """Возвращает COUNT(*) из переданного запроса."""
+    """Return COUNT(*) from the supplied query."""
 
     rows, _ = _execute(query, *params)
 
@@ -53,13 +53,13 @@ def _get_count(
 
 
 def get_genres() -> QueryResult:
-    """Возвращает список жанров."""
+    """Return the list of genres."""
 
     return _execute(GET_GENRES)
 
 
 def count_films_by_name(name: str) -> int:
-    """Возвращает количество фильмов, найденных по названию."""
+    """Count movies matching the title."""
 
     name_pattern = f"%{name}%"
 
@@ -71,7 +71,7 @@ def get_films_by_name(
     limit: int,
     offset: int,
 ) -> QueryResult:
-    """Возвращает страницу фильмов, найденных по названию."""
+    """Return a page of movies matching the title."""
 
     name_pattern = f"%{name}%"
 
@@ -88,7 +88,7 @@ def count_films_by_genre(
     year_from: int,
     year_to: int,
 ) -> int:
-    """Возвращает количество фильмов по жанру и годам."""
+    """Count movies by genre and year range."""
 
     return _get_count(
         GENRES_TOTAL,
@@ -105,7 +105,7 @@ def get_films_by_genre(
     limit: int,
     offset: int,
 ) -> QueryResult:
-    """Возвращает страницу фильмов по жанру и годам."""
+    """Return a page of movies by genre and year range."""
 
     return _execute(
         GET_BY_GENRES_AND_YEARS,
@@ -117,7 +117,7 @@ def get_films_by_genre(
     )
 
 def get_release_year_range() -> tuple[int, int]:
-    """Возвращает минимальный и максимальный годы выпуска фильмов."""
+    """Return the earliest and latest release years."""
 
     rows, _ = _execute(GET_RELEASE_YEAR_RANGE)
     min_year, max_year = rows[0]
@@ -126,7 +126,7 @@ def get_release_year_range() -> tuple[int, int]:
 
 
 def get_release_year_category(genre_id: int) -> tuple[int, int]:
-    """Возвращает минимальный и максимальный годы выпуска фильмов по жанру."""
+    """Return the earliest and latest release years for a genre."""
 
     rows, _ = _execute(GET_RELEASE_YEAR_CATEGORY, genre_id)
     year_min, year_max = rows[0]

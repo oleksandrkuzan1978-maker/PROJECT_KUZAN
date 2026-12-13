@@ -1,9 +1,9 @@
 """
-Настройка системы журналирования приложения.
+Configure application logging.
 
-Модуль создаёт обработчики для информационных, отладочных
-и ошибочных сообщений, задаёт формат записей и предоставляет
-декоратор для журналирования вызовов функций.
+This module creates handlers for informational, debug
+and error messages, formats log records and provides
+a decorator for logging function calls.
 """
 from typing import Callable, Any
 from functools import wraps
@@ -11,39 +11,39 @@ import logging
 import os
 import sys
 
-from colorlog import ColoredFormatter  # Для настройки цвета лог-сообщений в консоли
+from colorlog import ColoredFormatter  # Configure console log colors
 
 logger = logging.getLogger(__name__)
 
 
-# Универсальный класс фильтров обработчиков
+# Reusable handler filter
 class ExactLevelFilter(logging.Filter):
-    """Пропускает записи только указанного уровня."""
+    """Allow only records at the specified level."""
 
     def __init__(self, level: int) -> None:
         super().__init__()
         self.level = level
 
     def filter(self, record: logging.LogRecord) -> bool:
-        """Возвращает True, если уровень записи точно совпадает."""
+        """Return True if the record level matches exactly."""
         return record.levelno == self.level
 
 
 def setup_logging() -> None:
     """
-    Настраивает систему логирования приложения.
+    Configure application logging.
 
-    Создаёт обработчики для записи логов в файл и вывода в консоль,
-    назначает соответствующие форматтеры и регистрирует обработчики
-    через logging.basicConfig().
+    Create file and console handlers,
+    assign the corresponding formatters and register the handlers
+    using logging.basicConfig().
 
     Returns:
         None
     """
 
-    # Оформляем запись Пути к лог-файлам так, чтобы эти пути читались в любой системе
+    # Build portable log file paths
     base_dir = os.path.dirname(
-        os.path.dirname(os.path.abspath(__file__)))  # __file__ пайтон подставляет имя logger_config.py
+        os.path.dirname(os.path.abspath(__file__)))  # __file__ refers to logger_config.py
 
     log_dir = os.path.join(base_dir, "logs")
     os.makedirs(log_dir, exist_ok=True)
@@ -52,7 +52,7 @@ def setup_logging() -> None:
     info_log = os.path.join(log_dir, "info.log")
     error_log = os.path.join(log_dir, "errors.log")
 
-    # Создаю обработчики лог-сообщений для записи в лог-файл
+    # Create file handlers
     debug_handler = logging.FileHandler(
         debug_log,
         mode="w",
@@ -66,18 +66,18 @@ def setup_logging() -> None:
     )
     error_handler = logging.FileHandler(
         error_log,
-        mode="w",  # режим перезаписи содержимого файла errors.log
+        mode="w",  # Overwrite errors.log
         encoding="utf-8"
     )
-    # -//- для вывода в консоль
+    # -//- Console handlers
     #
     console_handler = logging.StreamHandler(sys.stdout)
 
-    # В форматерах задаем формат вывода лог-сообщений
-    # Для вывода в файл
+    # Define log message formats
+    # File output
     file_formatter = logging.Formatter(
         "%(asctime)s | %(levelname)s | %(name)s | module: %(filename)s | line № %(lineno)d: | %(message)s")
-    # Для вывода в консоль
+    # Console output
     console_formatter = ColoredFormatter(
         "%(log_color)s%(asctime)s | %(levelname)s | %(name)s | module: %(filename)s | line № %(lineno)d: | %(message)s",
         log_colors={
@@ -88,27 +88,27 @@ def setup_logging() -> None:
             "CRITICAL": "red"
         }
     )
-    # Назначаю уровни
+    # Set levels
     debug_handler.setLevel(logging.DEBUG)
     info_handler.setLevel(logging.INFO)
     error_handler.setLevel(logging.ERROR)
     console_handler.setLevel(logging.DEBUG)
 
-    # Добавление универсальных фильтров
+    # Add reusable filters
     debug_handler.addFilter(ExactLevelFilter(logging.DEBUG))
     info_handler.addFilter(ExactLevelFilter(logging.INFO))
 
-    # связываю обработчики с форматерами:
-    # «Когда *_handler записывает сообщение в файл, оформляю его по шаблону file_formatter»
+    # Assign formatters to handlers:
+    # "Format messages written to a file using file_formatter"
     debug_handler.setFormatter(file_formatter)
     info_handler.setFormatter(file_formatter)
     error_handler.setFormatter(file_formatter)
     console_handler.setFormatter(console_formatter)
 
-    # Создаю неявно логгер
+    # Configure the root logger implicitly
     logging.basicConfig(
         level=logging.DEBUG,
-        handlers=[  # Все сообщения логирования отправлять одновременно в файл и на экран терминала
+        handlers=[  # Send log messages to both files and the terminal
             debug_handler,
             info_handler,
             error_handler
@@ -117,34 +117,34 @@ def setup_logging() -> None:
     )
 
 
-# Декоратор, который записывает в info.log
-# все вызовы функции с её аргументами и результатом.
+# Decorator that writes to info.log
+# each function call with its arguments and result.
 
 def funclog(func: Callable) -> Callable:
     """
-       Логирует вызов и успешное завершение функции.
+       Log a function call and successful completion.
 
-       Декоратор не перехватывает исключения: если функция завершится
-       ошибкой, сообщение об успешном завершении записано не будет.
+       The decorator lets exceptions propagate. If a call fails
+       it does not log a success message.
 
        Args:
-           func: Декорируемая функция.
+           func: Function to decorate.
 
        Returns:
-           Функция-обёртка с сохранёнными метаданными исходной функции.
+           Wrapper preserving the original function metadata.
        """
 
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         logger.debug(
-            "Вызов функции %s",
+            "Calling function %s",
             func.__name__,
         )
 
         result = func(*args, **kwargs)
 
         logger.debug(
-            "Функция завершена: %s",
+            "Function completed: %s",
             func.__name__,
         )
 

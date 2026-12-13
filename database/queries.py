@@ -1,21 +1,21 @@
 """
-SQL-запросы приложения поиска фильмов.
+SQL queries for the movie search application.
 
-Модуль содержит параметризованные запросы для получения фильмов,
-подсчёта результатов и чтения списка жанров. Запросы выполняются
-функциями слоя database и не должны форматироваться посредством
-строковой конкатенации.
+This module defines parameterized queries for retrieving movies,
+counting results and listing genres. The database layer runs these
+queries. Never build them using
+string concatenation.
 """
 
 # database/queries.py
 
-# ЗАПРОС из БД по общему количеству совпадений по имени
+# Count title matches
 NAME_TOTAL = """
               SELECT COUNT(*)
               FROM film
               WHERE title LIKE %s """
 
-# ЗАПРОС из БД по наименованию
+# Search by title
 GET_BY_NAME = """
               SELECT title, description, release_year
               FROM film
@@ -25,7 +25,7 @@ GET_BY_NAME = """
                   OFFSET %s """
 
 
-# ЗАПРОС из БД по общему кол-ву совпадений по жанрам и годам
+# Count matches by genre and year range
 GENRES_TOTAL = """
                           SELECT COUNT(*)
                           FROM film AS f
@@ -33,7 +33,7 @@ GENRES_TOTAL = """
                           WHERE category_id = %s
                             AND release_year BETWEEN %s AND %s """
 
-# ЗАПРОС из БД по жанрам и годам
+# Search by genre and year range
 GET_BY_GENRES_AND_YEARS = """
                           SELECT title, description, release_year
                           FROM film AS f
@@ -44,7 +44,7 @@ GET_BY_GENRES_AND_YEARS = """
                               LIMIT %s
                               OFFSET %s """
 
-# ЗАПРОС жанров из БД 'sakila'
+# List genres in 'sakila'
 GET_GENRES = """
               SELECT category_id as number, name as name_genre
               FROM category

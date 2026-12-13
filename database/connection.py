@@ -1,9 +1,9 @@
 """
-Создание соединений с базой данных MySQL.
+Create connections to MySQL.
 
-Параметры подключения загружаются из config.local_settings.
-Модуль не выполняет SQL-запросы и не обрабатывает ошибки
-на уровне пользовательского интерфейса.
+Connection settings are loaded from config.local_settings.
+This module does not run SQL queries or handle errors
+in the user interface.
 """
 
 import logging
@@ -12,7 +12,7 @@ import mysql.connector
 from mysql.connector.connection import MySQLConnectionAbstract
 from mysql.connector.errors import InterfaceError, OperationalError
 
-from config.local_settings import dbconfig  # импорт словаря с настройками подключения
+from config.local_settings import dbconfig  # Import the connection settings dictionary
 from utils.logger_config import funclog
 from utils.exceptions import ServiceUnavailableError
 
@@ -20,27 +20,27 @@ logger = logging.getLogger(__name__)
 
 @funclog
 def get_connection() -> MySQLConnectionAbstract: # None | PooledMySQLConnection | MySQLConnectionAbstract
-    """Создаёт соединение с MySQL.
+    """Create a connection to MySQL.
 
        Raises:
            ServiceUnavailableError:
-               Если сервер MySQL недоступен.
+               If the MySQL server is unavailable.
        """
 
-    logger.debug("Попытка подключения к БД '%s'.\n"
-                 "Используются параметры подключения из local_settings.py."
+    logger.debug("Connecting to database '%s'.\n"
+                 "Using connection settings from local_settings.py."
                  , dbconfig.get("database"))
     try:
 
         conn = mysql.connector.connect(
-            **dbconfig) # функция из библиотеки mysql.connector устанавливает соединение с сервером MySQL.
+            **dbconfig) # Connect to the MySQL server using mysql.connector.
 
     except (InterfaceError, OperationalError) as error:
         logger.debug(
-            "Не удалось подключиться к MySQL: %s",
+            "Could not connect to MySQL: %s",
             error,
         )
         raise ServiceUnavailableError("MySQL") from error
 
-    logger.debug("Успешное подключение к БД '%s'", dbconfig.get("database"))
-    return conn  # это объект соединения (MySQLConnection)
+    logger.debug("Connected to database '%s'", dbconfig.get("database"))
+    return conn  # Connection object (MySQLConnection)

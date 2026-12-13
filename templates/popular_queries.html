@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 
 {% block title %}
-    Популярные запросы — Sakila Movie Search
+    Popular searches — Sakila Movie Search
 {% endblock %}
 
 {% block content %}
     <header class="bg-primary text-white py-4">
         <div class="container">
             <h1 class="h2 fw-bold mb-2">
-                ⭐ Популярные запросы
+                ⭐ Popular searches
             </h1>
 
             <p class="mb-0">
-                Запросы, которые пользователи выполняли чаще всего
+                Most frequent searches
             </p>
         </div>
     </header>
@@ -24,9 +24,9 @@
                     <thead class="table-dark">
                         <tr>
                             <th scope="col">№</th>
-                            <th scope="col">Тип поиска</th>
-                            <th scope="col">Запрос</th>
-                            <th scope="col">Количество</th>
+                            <th scope="col">Search type</th>
+                            <th scope="col">Query</th>
+                            <th scope="col">Count</th>
                         </tr>
                     </thead>
 
@@ -40,22 +40,22 @@
                                 <td>
                                     {% if query.search_type == "by_name" %}
                                         <span class="badge text-bg-primary">
-                                            По названию
+                                            By title
                                         </span>
                                     {% else %}
                                         <span class="badge text-bg-success">
-                                            По жанру и годам
+                                            By genre and year range
                                         </span>
                                     {% endif %}
                                 </td>
 
                                 <td>
                                     {% if query.search_type == "by_name" %}
-                                        Ключевое слово:
+                                        Keyword:
                                         {{ query.query.keyword }}
                                     {% else %}
-                                        Жанр: {{ query.query.genre }},
-                                        годы: {{ query.query.years }}
+                                        Genre: {{ query.query.genre }},
+                                        years: {{ query.query.years }}
                                     {% endif %}
                                 </td>
 
@@ -71,17 +71,17 @@
             </div>
         {% else %}
             <div class="alert alert-info">
-                История поисковых запросов пока пуста.
+                No searches yet.
             </div>
         {% endif %}
 
         <div class="d-flex flex-wrap gap-2 mt-4">
             <a href="/" class="btn btn-outline-primary">
-                Вернуться к поиску
+                Back to search
             </a>
 
             <a href="/recent" class="btn btn-outline-secondary">
-                Последние запросы
+                Recent searches
             </a>
         </div>
     </section>

@@ -1,4 +1,4 @@
-"""Изолированные тесты обработки ошибок MySQL и MongoDB."""
+"""Isolated tests for errors in MySQL and MongoDB."""
 
 from unittest.mock import MagicMock, patch
 
@@ -22,7 +22,7 @@ from utils.exceptions import ServiceUnavailableError
 
 
 def test_mysql_connection_error_is_converted() -> None:
-    """Ошибка соединения MySQL преобразуется в ошибку приложения."""
+    """Convert MySQL connection errors to application errors."""
 
     original_error = OperationalError("MySQL server is unavailable")
 
@@ -38,7 +38,7 @@ def test_mysql_connection_error_is_converted() -> None:
 
 
 def test_mongodb_connection_error_is_converted() -> None:
-    """Ошибка соединения MongoDB преобразуется в ошибку приложения."""
+    """Convert MongoDB connection errors to application errors."""
 
     original_error = ServerSelectionTimeoutError(
         "MongoDB server is unavailable"
@@ -64,7 +64,7 @@ def test_mongodb_connection_error_is_converted() -> None:
 
 
 def test_atlas_disabled_does_not_create_client() -> None:
-    """При выключенном Atlas создаётся только основной клиент."""
+    """Create only the primary client when Atlas is disabled."""
 
     with (
         patch.object(mongo_connection, "USE_MAIN_MONGODB", True),
@@ -82,7 +82,7 @@ def test_atlas_disabled_does_not_create_client() -> None:
 
 
 def test_atlas_enabled_creates_both_clients() -> None:
-    """При включённом Atlas создаются оба клиента и коллекции."""
+    """Create both clients and collections when Atlas is enabled."""
 
     write_client = MagicMock()
     atlas_client = MagicMock()
@@ -110,7 +110,7 @@ def test_atlas_enabled_creates_both_clients() -> None:
 
 
 def test_save_query_skips_atlas_when_disabled() -> None:
-    """История пишется в основную базу без обращения к Atlas."""
+    """Write history to the primary database without accessing Atlas."""
 
     write_collection = MagicMock()
 
@@ -128,7 +128,7 @@ def test_save_query_skips_atlas_when_disabled() -> None:
 
 
 def test_main_disabled_uses_only_atlas() -> None:
-    """При выключенной основной базе создаётся только клиент Atlas."""
+    """When the primary database is disabled, create only the client for Atlas."""
 
     with (
         patch.object(mongo_connection, "USE_MAIN_MONGODB", False),
@@ -154,7 +154,7 @@ def test_main_disabled_uses_only_atlas() -> None:
 
 
 def test_all_mongodb_connections_can_be_disabled() -> None:
-    """При отключении обеих баз клиенты MongoDB не создаются."""
+    """Create no MongoDB clients when both databases are disabled."""
 
     with (
         patch.object(mongo_connection, "USE_MAIN_MONGODB", False),
@@ -169,7 +169,7 @@ def test_all_mongodb_connections_can_be_disabled() -> None:
 
 
 def test_history_is_empty_when_all_connections_are_disabled() -> None:
-    """Отключённая история не мешает приложению работать."""
+    """The application works with history disabled."""
 
     with (
         patch(
@@ -192,7 +192,7 @@ def test_history_is_empty_when_all_connections_are_disabled() -> None:
 
 
 def test_mongodb_error_does_not_interrupt_console_search() -> None:
-    """Ошибка сохранения истории не прерывает консольный поиск."""
+    """History write errors do not interrupt console searches."""
 
     with patch(
         "ui.console.save_query",

@@ -1,4 +1,4 @@
-"""Тесты консольного поиска по жанру и годам."""
+"""Console search tests for genre and year range."""
 
 from unittest.mock import ANY, patch
 
@@ -9,7 +9,7 @@ from ui.input_helpers import input_year_range
 
 
 def test_input_year_range_preserves_four_digit_values() -> None:
-    """Проверка ввода не заменяет годы диапазоном базы данных."""
+    """Input validation preserves years outside the database range."""
 
     with (
         patch(
@@ -27,7 +27,7 @@ def test_input_year_range_preserves_four_digit_values() -> None:
 
 
 def test_genre_search_uses_available_years_and_saves_user_input() -> None:
-    """SQL получает годы жанра, а MongoDB — введённые годы."""
+    """SQL uses genre years while MongoDB receives the entered years."""
 
     with (
         patch(
@@ -97,7 +97,7 @@ def test_genre_search_outside_available_years_returns_no_films(
     year_to: int,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Полностью внешний диапазон не превращается в граничный год."""
+    """A disjoint range does not collapse to a boundary year."""
 
     with (
         patch(

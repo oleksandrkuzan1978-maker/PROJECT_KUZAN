@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 
 {% block title %}
-    Поиск фильмов — Sakila Movie Search
+    Movie search — Sakila Movie Search
 {% endblock %}
 
 {% block content %}
     <header class="bg-primary text-white py-5">
         <div class="container text-center">
             <h1 class="display-5 fw-bold">
-                Поиск фильмов
+                Movie search
             </h1>
 
             <p class="lead mb-0">
-                Найдите фильмы по названию или по жанру и годам
+                Find movies by title or by genre and year range
             </p>
         </div>
     </header>
@@ -22,7 +22,7 @@
             <div class="card border-0 shadow">
                 <div class="card-body p-4 p-md-5">
                     <h2 class="text-center mb-4">
-                        Выберите вариант поиска
+                        Choose a search method
                     </h2>
 
                     <ul
@@ -41,7 +41,7 @@
                                 aria-controls="title-search"
                                 aria-selected="true"
                             >
-                                По названию
+                                By title
                             </button>
                         </li>
 
@@ -56,7 +56,7 @@
                                 aria-controls="genre-years-search"
                                 aria-selected="false"
                             >
-                                По жанру и годам
+                                By genre and year range
                             </button>
                         </li>
                     </ul>
@@ -81,7 +81,7 @@
                                         for="film-title"
                                         class="form-label"
                                     >
-                                        Название фильма
+                                        Movie title
                                     </label>
 
                                     <input
@@ -89,12 +89,12 @@
                                         class="form-control form-control-lg"
                                         id="film-title"
                                         name="title"
-                                        placeholder="Например: academy"
+                                        placeholder="Example: academy"
                                         required
                                     >
 
                                     <div class="form-text">
-                                        Можно ввести полное название или его часть.
+                                        Enter all or part of a title.
                                     </div>
                                 </div>
 
@@ -102,7 +102,7 @@
                                     type="submit"
                                     class="btn btn-primary btn-lg w-100"
                                 >
-                                    Найти фильмы
+                                    Find movies
                                 </button>
                             </form>
                         </div>
@@ -126,7 +126,7 @@
                                         for="genre-id"
                                         class="form-label"
                                     >
-                                        Выберите жанр
+                                        Choose a genre
                                     </label>
 
                                     <select
@@ -136,7 +136,7 @@
                                         required
                                     >
                                         <option value="" selected disabled>
-                                            Выберите жанр
+                                            Choose a genre
                                         </option>
 
                                         {% for genre in genres %}
@@ -154,7 +154,7 @@
                                             for="year-from"
                                             class="form-label"
                                         >
-                                            Год от
+                                            Start year
                                         </label>
 
                                         <input
@@ -176,7 +176,7 @@
                                             for="year-to"
                                             class="form-label"
                                         >
-                                            Год до
+                                            End year
                                         </label>
 
                                         <input
@@ -198,17 +198,17 @@
                                     class="form-text mb-3"
                                     id="genre-year-hint"
                                 >
-                                    Введите четырёхзначные годы. Для поиска за один год
-                                    укажите одинаковые значения. Годы за пределами
-                                    доступного диапазона выбранного жанра будут
-                                    автоматически ограничены.
+                                    Enter four-digit years. To search a single year,
+                                    enter it in both fields. Years outside
+                                    the available range for the selected genre are
+                                    automatically adjusted.
                                 </div>
 
                                 <button
                                     type="submit"
                                     class="btn btn-primary btn-lg w-100"
                                 >
-                                    Найти фильмы
+                                    Find movies
                                 </button>
                             </form>
                         </div>
@@ -222,7 +222,7 @@
                         href="/popular"
                         class="btn btn-warning btn-lg w-100"
                     >
-                        ☆ Популярные запросы
+                        ☆ Popular searches
                     </a>
                 </div>
 
@@ -231,7 +231,7 @@
                         href="/recent"
                         class="btn btn-secondary btn-lg w-100"
                     >
-                        🕒 Последние запросы
+                        🕒 Recent searches
                     </a>
                 </div>
             </div>
@@ -257,7 +257,7 @@
 
             yearFromInput.disabled = true;
             yearToInput.disabled = true;
-            yearHint.textContent = "Загружается диапазон годов…";
+            yearHint.textContent = "Loading year range…";
 
             try {
                 const response = await fetch(
@@ -265,7 +265,7 @@
                 );
 
                 if (!response.ok) {
-                    throw new Error("Диапазон годов не получен");
+                    throw new Error("Could not retrieve year range");
                 }
 
                 const range = await response.json();
@@ -283,13 +283,13 @@
                 yearToInput.max = range.max_year;
 
                 yearHint.textContent =
-                    `Доступный диапазон для выбранного жанра: ` +
+                    `Available years for the selected genre: ` +
                     `${range.min_year}–${range.max_year}.`;
             } catch (error) {
                 if (requestId === yearRangeRequest) {
                     yearHint.textContent =
-                        "Не удалось загрузить годы выбранного жанра. " +
-                        "Выберите жанр ещё раз.";
+                        "Could not load years for the selected genre. " +
+                        "Select the genre again.";
                 }
             } finally {
                 if (requestId === yearRangeRequest) {

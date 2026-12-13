@@ -1,49 +1,49 @@
 Launch description
 
-Активирует виртуальное окружение проекта.
+Activate the project virtual environment.
 .venv\Scripts\Activate.ps1
 
-Для запуска тестов из test_mongo.py, test_mysql.py в строке терминала PyCharm надо
-ввести:
+To run test_mongo.py and test_mysql.py in the PyCharm terminal
+enter:
 $env:RUN_MONGO_TESTS = "1"
 $env:RUN_MYSQL_TESTS = "1"
 
 
-Запускает все тесты из папки tests с подробным выводом.
+Run all tests in the tests directory with verbose output.
 python -m pytest tests -v
 
-Запускает только тесты веб-приложения.
+Run only web application tests.
 python -m pytest tests/test_web.py -v
 
-Запускает изолированные тесты обработки ошибок MySQL и MongoDB без реальных подключений.
+Run isolated MySQL and MongoDB error tests without live connections.
 python -m pytest tests/test_connection.py -v
 
-Запускает один конкретный тест test_popular_queries_page.
+Run a single test test_popular_queries_page.
 python -m pytest tests/test_web.py::test_popular_queries_page -v
 
 
-Запускает реальные проверки подключения и записи в MongoDB.
-Предварительно должна быть установлена переменная RUN_MONGO_TESTS.
+Run live connection and write tests against MongoDB.
+First set the environment variable RUN_MONGO_TESTS.
 python -m pytest tests/test_mongo.py -v
 
-Удаляет переменную RUN_MONGO_TESTS, снова отключая реальные MongoDB-тесты.
+Unset RUN_MONGO_TESTS to disable live MongoDB tests again.
 Remove-Item Env:RUN_MONGO_TESTS
 
 
 
 
 
-Запускает все тесты и показывает вывод print() непосредственно в терминале.
+Run all tests and display print() output in the terminal.
 python -m pytest tests -v -s
 
-Запускает тесты и прекращает выполнение после первой ошибки.
+Stop after the first failure.
 python -m pytest tests -v -x
 
-Запускает все тесты с кратким выводом результата.
+Run all tests with concise output.
 python -m pytest tests -q
 
-Запускает все тесты и показывает сокращённые трассировки ошибок.
+Run all tests with short tracebacks.
 python -m pytest tests -v --tb=short
 
-Показывает список обнаруженных тестов, не выполняя их.
+List discovered tests without running them.
 python -m pytest tests --collect-only

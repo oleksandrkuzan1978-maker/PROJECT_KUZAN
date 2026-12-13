@@ -1,9 +1,9 @@
-"""Отображение истории поисковых запросов в консоли.
+"""Display search history in the console.
 
-Модуль получает из MongoDB популярные и последние поисковые запросы,
-форматирует полученные документы и выводит их пользователю. Ошибки
-структуры документов регистрируются в журнале и преобразуются
-в понятные сообщения интерфейса.
+This module retrieves popular and recent searches from MongoDB,
+formats the documents and displays them. It logs
+document structure errors and presents them
+in plain language.
 """
 import logging
 from colorama import Fore, Style
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 def _format_query(index: int, query_data: dict) -> str:
-    """Форматирует поисковый запрос для вывода."""
+    """Format a search for display."""
     if query_data["search_type"] == "by_name":
         return (
             f"{index}. Search keyword: "
@@ -29,13 +29,13 @@ def _format_query(index: int, query_data: dict) -> str:
 
 
 def _handle_invalid_history_data() -> None:
-    logger.exception("Некорректный формат документов истории MongoDB")
+    logger.exception("Invalid history document format in MongoDB")
     print(Fore.RED + "The search history contains incorrect data.")
 
 
 @funclog
 def output_top_queries() -> None:
-    """Выводит наиболее популярные поисковые запросы."""
+    """Display the most popular searches."""
 
     queries = get_top_queries()
 
@@ -52,7 +52,7 @@ def output_top_queries() -> None:
 
 @funclog
 def output_last_queries() -> None:
-    """Выводит последние поисковые запросы пользователя."""
+    """Display the most recent searches."""
 
     queries = get_last_queries()
 

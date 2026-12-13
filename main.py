@@ -1,8 +1,8 @@
 """
-Точка входа консольного приложения поиска фильмов.
+Entry point for the movie search console application.
 
-Модуль настраивает журналирование, запускает пользовательский
-интерфейс и выполняет финальную обработку необработанных ошибок.
+This module configures logging, starts the user interface
+and handles any uncaught exceptions.
 """
 import logging
 import sys
@@ -22,14 +22,14 @@ from database.mongo_connection import (
 from config.local_settings import dbconfig
 
 
-logger = logging.getLogger(__name__)  # Создаю логгер с именем "main".
+logger = logging.getLogger(__name__)  # Create a logger named "main".
 
 
-# Метод getLogger возвращает объект логгера с именем этого модуля
+# Get the logger for this module
 def main() -> None:
-    # Достаю из переменной (словаря) название БД
-    db_name = dbconfig.get("database", "unknown")  # По умолчанию get возвращает "unknown"
-    logger.info(f"=== Запуск приложения {db_name} Film Search ===")
+    # Read the database name from the settings dictionary
+    db_name = dbconfig.get("database", "unknown")  # The default value is "unknown"
+    logger.info(f"=== Starting {db_name} Film Search ===")
 
     clear_screen()
 
@@ -37,11 +37,11 @@ def main() -> None:
         open_mongo_connections()
         get_user_input()
 
-        logger.info("=== Все запросы выполнены успешно ===")
+        logger.info("=== All queries completed successfully ===")
 
     except ServiceUnavailableError as error:
         logger.exception(
-            "Приложение не может обратиться к сервису %s",
+            "The application cannot reach service %s",
             error.service,
         )
         print(
@@ -52,29 +52,29 @@ def main() -> None:
 
     except mysql.connector.ProgrammingError:
         logger.exception(
-            "Приложение завершено из-за ошибки в SQL-запросе"
+            "Application stopped due to an SQL query error"
         )
         print("Internal application error.")
         sys.exit(1)
 
     except mysql.connector.Error:
-        logger.exception("Приложение завершено из-за ошибки работы с БД")
+        logger.exception("Application stopped due to a database error")
         print("Database error.")
         sys.exit(1)
 
     except (KeyboardInterrupt, EOFError):
-        logger.info("Приложение завершено пользователем")
+        logger.info("Application stopped by the user")
         print("\nThe application has finished running.")
 
     except Exception:
         logger.critical(
-            "Необработанное исключение достигло main().",
+            "Unhandled exception reached main().",
             exc_info=True
         )
         print("A critical error has occurred.")
         sys.exit(1)
     else:
-        logger.info("Завершение приложения")
+        logger.info("Shutting down")
 
     finally:
         close_mongo_connections()

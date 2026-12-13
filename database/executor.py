@@ -1,9 +1,9 @@
 """
-Выполнение параметризованных SELECT-запросов MySQL.
+Run parameterized SELECT queries in MySQL.
 
-Модуль содержит функцию, которая выполняет
-переданный запрос через открытый курсор и возвращает полученные
-строки вместе с названиями столбцов.
+This module provides a function that runs
+the supplied query using an open cursor and returns
+the rows along with their column names.
 """
 
 from typing import Any
@@ -12,7 +12,7 @@ import logging
 from mysql.connector.cursor import MySQLCursorAbstract
 from utils.logger_config import funclog
 
-logger = logging.getLogger(__name__)  # Создаю логгер с именем "executor".
+logger = logging.getLogger(__name__)  # Create a logger named "executor".
 
 
 @funclog
@@ -22,38 +22,38 @@ def execute_query(
         *params: Any,
 ) -> tuple[list[tuple[Any, ...]], list[str]]:
     """
-        Выполняет параметризованный SELECT-запрос.
+        Run a parameterized SELECT query.
 
         Args:
             cursor:
-                Открытый курсор MySQL.
+                Open cursor for MySQL.
             query:
-                SQL-запрос с параметрами в формате драйвера MySQL.
+                SQL query with placeholders in the format used by MySQL.
             *params:
-                Значения параметров SQL-запроса.
+                Query parameter values.
 
         Returns:
-            Кортеж из списка полученных строк и списка названий
-            столбцов результата.
+            A tuple containing the list of rows and the list of
+            column names.
 
         Raises:
             mysql.connector.Error:
-                Если выполнить запрос или получить результат не удалось.
+                If the query fails or the results cannot be retrieved.
         """
 
     logger.debug(
-        "Выполняется SQL-запрос: operation=%s, params_count=%d",
+        "Running SQL query: operation=%s, params_count=%d",
         query.lstrip().split(maxsplit=1)[0].upper(),
         len(params), )
 
-    cursor.execute(query, params)  # Выполняется SQL-запрос. Результат хранится внутри курсора
+    cursor.execute(query, params)  # Run the query and keep the results in the cursor
 
-    rows = cursor.fetchall()  # Методом курсора достаем сразу весь результат запроса из курсора.
-    # Cписок кортежей. Каждый кортеж - это одна строка таблицы
-    headers = [col[0] for col in cursor.description or ()]  # - это шапка таблицы рез-тов
+    rows = cursor.fetchall()  # Fetch all rows from the cursor.
+    # List of tuples, one per row
+    headers = [col[0] for col in cursor.description or ()]  # - Column headers
 
     logger.debug(
-        "SQL-запрос выполнен: rows=%d, columns=%d",
+        "SQL query completed: rows=%d, columns=%d",
         len(rows),
         len(headers),
     )

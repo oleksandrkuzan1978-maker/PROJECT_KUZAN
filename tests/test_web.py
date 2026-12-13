@@ -1,5 +1,5 @@
-"""Тесты основных маршрутов FastAPI."""
-# Запуск теста: python -m pytest tests/test_web.py -v -W default
+"""Test the main routes in FastAPI."""
+# Run test: python -m pytest tests/test_web.py -v -W default
 import re
 from collections.abc import Iterator
 from datetime import datetime
@@ -15,7 +15,7 @@ from utils.exceptions import ServiceUnavailableError
 
 @pytest.fixture
 def client() -> Iterator[TestClient]:
-    """Создаёт тестовый клиент без реальных подключений к MongoDB."""
+    """Create a test client without live connections to MongoDB."""
 
     with (
         patch("app.open_mongo_connections"),
@@ -26,7 +26,7 @@ def client() -> Iterator[TestClient]:
 
 
 def test_mongo_connections_follow_application_lifespan() -> None:
-    """FastAPI открывает и закрывает MongoDB вместе с приложением."""
+    """FastAPI opens and closes MongoDB connections with the application."""
 
     with (
         patch("app.open_mongo_connections") as open_mock,
@@ -40,7 +40,7 @@ def test_mongo_connections_follow_application_lifespan() -> None:
 
 
 def test_index_displays_genres_and_years(client: TestClient) -> None:
-    """Главная страница получает жанры и диапазон годов."""
+    """The home page receives genres and a year range."""
 
     with (
         patch(
@@ -65,7 +65,7 @@ def test_index_displays_genres_and_years(client: TestClient) -> None:
 
 
 def test_search_by_name_returns_films(client: TestClient) -> None:
-    """Поиск по названию отображает полученные фильмы."""
+    """Title searches display matching movies."""
 
     rows = [
         (
@@ -102,7 +102,7 @@ def test_search_by_name_returns_films(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert "ACADEMY DINOSAUR" in response.text
-    assert "Найдено:" in response.text
+    assert "Movies found:" in response.text
     save_mock.assert_called_once_with(
         "by_name",
         {"keyword": "academy"},
@@ -113,7 +113,7 @@ def test_search_by_name_returns_films(client: TestClient) -> None:
 def test_genre_search_uses_available_years_and_saves_requested_years(
     client: TestClient,
 ) -> None:
-    """SQL использует доступные годы, а история — введённые."""
+    """SQL uses available years while history preserves the entered years."""
 
     with (
         patch(
@@ -163,7 +163,7 @@ def test_genre_search_uses_available_years_and_saves_requested_years(
     assert 'value="1200"' in response.text
     assert 'name="year_to"' in response.text
     assert 'value="2000"' in response.text
-    assert "годы: 1200-2000" in response.text
+    assert "years: 1200-2000" in response.text
 
     count_mock.assert_called_once_with(
         1,
@@ -200,7 +200,7 @@ def test_genre_search_outside_available_years_returns_no_films(
     year_from: str,
     year_to: str,
 ) -> None:
-    """Веб-поиск не подменяет внешний диапазон граничным годом."""
+    """Web searches do not replace disjoint ranges with a boundary year."""
 
     with (
         patch(
@@ -226,7 +226,7 @@ def test_genre_search_outside_available_years_returns_no_films(
         )
 
     assert response.status_code == 200
-    assert "По заданным параметрам фильмы не найдены" in response.text
+    assert "No movies found for these criteria" in response.text
     count_mock.assert_not_called()
     fetch_mock.assert_not_called()
     save_mock.assert_called_once_with(
@@ -240,7 +240,7 @@ def test_genre_search_outside_available_years_returns_no_films(
 
 
 def test_reversed_year_range_returns_error(client: TestClient) -> None:
-    """Начальный год не может быть больше конечного."""
+    """Start year cannot exceed end year."""
 
     response = client.get(
         "/search",
@@ -253,13 +253,13 @@ def test_reversed_year_range_returns_error(client: TestClient) -> None:
     )
 
     assert response.status_code == 400
-    assert "Начальный год" in response.text
-    assert "Вернуться к поиску" in response.text
-    assert "Вернуться назад" not in response.text
+    assert "Start year" in response.text
+    assert "Back to search" in response.text
+    assert "Go back" not in response.text
 
 
 def test_year_must_contain_four_digits(client: TestClient) -> None:
-    """Год должен состоять ровно из четырёх цифр."""
+    """Each year must contain exactly four digits."""
 
     response = client.get(
         "/search",
@@ -272,14 +272,14 @@ def test_year_must_contain_four_digits(client: TestClient) -> None:
     )
 
     assert response.status_code == 400
-    assert "четырёх цифр" in response.text
-    assert "Вернуться назад" not in response.text
+    assert "four digits" in response.text
+    assert "Go back" not in response.text
 
 
 def test_genre_year_range_returns_selected_genre_years(
     client: TestClient,
 ) -> None:
-    """Веб-форма получает минимальный и максимальный годы жанра."""
+    """The form receives the earliest and latest years for a genre."""
 
     with patch(
         "app.get_release_year_category",
@@ -298,7 +298,7 @@ def test_genre_year_range_returns_selected_genre_years(
 def test_genre_without_films_returns_not_found(
     client: TestClient,
 ) -> None:
-    """Пустой жанр не возвращает форме некорректные годы."""
+    """An empty genre does not return invalid years to the form."""
 
     with patch(
         "app.get_release_year_category",
@@ -307,11 +307,11 @@ def test_genre_without_films_returns_not_found(
         response = client.get("/genres/99/year-range")
 
     assert response.status_code == 404
-    assert "Вернуться к поиску" in response.text
-    assert "Вернуться назад" not in response.text
+    assert "Back to search" in response.text
+    assert "Go back" not in response.text
 
 def test_second_page_uses_correct_offset(client: TestClient) -> None:
-    """Вторая страница использует LIMIT 10 и OFFSET 10."""
+    """The second page uses LIMIT 10 and OFFSET 10."""
 
     with (
         patch(
@@ -338,7 +338,7 @@ def test_second_page_uses_correct_offset(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert "SECOND PAGE FILM" in response.text
-    assert "Страница 2 из 3" in response.text
+    assert "Page 2 of 3" in response.text
 
     fetch_mock.assert_called_once_with(
         "film",
@@ -350,7 +350,7 @@ def test_second_page_uses_correct_offset(client: TestClient) -> None:
 
 
 def test_results_include_page_number_form(client: TestClient) -> None:
-    """Форма перехода сохраняет параметры поиска по названию."""
+    """The page selector preserves title search parameters."""
 
     with (
         patch("app.count_films_by_name", return_value=25),
@@ -378,13 +378,13 @@ def test_results_include_page_number_form(client: TestClient) -> None:
     assert 'value="name"' in response.text
     assert 'name="title"' in response.text
     assert 'value="academy"' in response.text
-    assert "Перейти к странице" in response.text
+    assert "Go to page" in response.text
 
 
 def test_search_without_results_is_saved_on_first_page(
     client: TestClient,
 ) -> None:
-    """Поиск без результатов также сохраняется в истории."""
+    """Searches with no matches are also saved."""
 
     with (
         patch("app.count_films_by_name", return_value=0),
@@ -404,7 +404,7 @@ def test_search_without_results_is_saved_on_first_page(
         )
 
     assert response.status_code == 200
-    assert "фильмы не найдены" in response.text
+    assert "No movies found" in response.text
     save_mock.assert_called_once_with(
         "by_name",
         {"keyword": "missing"},
@@ -413,7 +413,7 @@ def test_search_without_results_is_saved_on_first_page(
 
 
 def test_popular_queries_page(client: TestClient) -> None:
-    """Страница популярных запросов отображает данные MongoDB."""
+    """The popular searches page displays data from MongoDB."""
 
     documents = [
         {
@@ -447,7 +447,7 @@ def test_popular_queries_page(client: TestClient) -> None:
 
 
 def test_recent_queries_page(client: TestClient) -> None:
-    """Страница последних запросов форматирует дату выполнения."""
+    """The recent searches page formats the search date."""
 
     documents = [
         {
@@ -476,7 +476,7 @@ def test_recent_queries_page(client: TestClient) -> None:
 
 
 def test_unknown_search_type_fails_validation(client: TestClient) -> None:
-    """FastAPI отклоняет вид поиска, отсутствующий в форме."""
+    """FastAPI rejects search types missing from the form."""
 
     response = client.get(
         "/search",
@@ -484,13 +484,13 @@ def test_unknown_search_type_fails_validation(client: TestClient) -> None:
     )
 
     assert response.status_code == 422
-    assert "Некорректные параметры" in response.text
+    assert "Invalid parameters" in response.text
 
 
 def test_missing_result_page_returns_not_found(
     client: TestClient,
 ) -> None:
-    """Страница за пределами результата возвращает HTTP 404."""
+    """An out-of-range page returns HTTP 404."""
 
     with (
         patch("app.count_films_by_name", return_value=1),
@@ -510,13 +510,13 @@ def test_missing_result_page_returns_not_found(
         )
 
     assert response.status_code == 404
-    assert "Вернуться к поиску" in response.text
-    assert "Вернуться назад" not in response.text
+    assert "Back to search" in response.text
+    assert "Go back" not in response.text
     save_mock.assert_not_called()
 
 
 def test_service_unavailable_returns_503(client: TestClient) -> None:
-    """Недоступность MySQL отображается как HTTP 503."""
+    """MySQL outages return HTTP 503."""
 
     with patch(
         "app.get_genres",
@@ -529,7 +529,7 @@ def test_service_unavailable_returns_503(client: TestClient) -> None:
 
 
 def test_mongodb_read_error_returns_503(client: TestClient) -> None:
-    """Ошибка чтения MongoDB отображается как HTTP 503."""
+    """MongoDB read errors return HTTP 503."""
 
     with patch(
         "app.get_top_queries",
@@ -538,11 +538,11 @@ def test_mongodb_read_error_returns_503(client: TestClient) -> None:
         response = client.get("/popular")
 
     assert response.status_code == 503
-    assert "История временно недоступна" in response.text
+    assert "Search history temporarily unavailable" in response.text
 
 
 def test_history_write_error_does_not_interrupt_search() -> None:
-    """Ошибка MongoDB при записи истории подавляется веб-обёрткой."""
+    """The web wrapper suppresses MongoDB history write errors."""
 
     with patch(
         "app.save_query",

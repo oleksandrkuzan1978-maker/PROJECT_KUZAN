@@ -1,15 +1,15 @@
-"""Получение и проверка данных, вводимых пользователем.
+"""Read and validate user input.
 
-Модуль содержит функции для ввода команд, непустого текста, целых
-чисел, диапазона лет и выбора жанра из ранее полученного списка.
-Команда ``q`` при вводе команды завершает работу приложения.
+This module reads commands, nonempty text, integers
+year ranges and genre choices from a previously loaded list.
+Enter ``q`` at a command prompt to exit.
 """
 
 from colorama import Fore, Style
 from database.film_service import get_release_year_category
 
 def input_any(prompt: str) -> str:
-    """Запрашивает непустой текст и обрабатывает команду вывода."""
+    """Prompt for nonempty text and handle the exit command."""
     while True:
         value = input(prompt).strip().lower()
 
@@ -23,7 +23,7 @@ def input_any(prompt: str) -> str:
 
 
 def input_number(message: str) -> int:
-    """Запрашивает у пользователя целое число."""
+    """Prompt for an integer."""
     while True:
         value = input_any(message)
 
@@ -34,7 +34,7 @@ def input_number(message: str) -> int:
 
 
 def input_year_range(genre: str, genre_id: int) -> tuple[int, int] | None:
-    """Запрашивает и проверяет диапазон годов."""
+    """Read and validate a year range."""
     print(Fore.CYAN + "\nGenre:" + Style.RESET_ALL + Fore.WHITE, genre)
     year_min, year_max = get_release_year_category(genre_id)
     print(f"\nYear range for the selected genre: " + Fore.YELLOW +
@@ -56,10 +56,10 @@ def input_year_range(genre: str, genre_id: int) -> tuple[int, int] | None:
 
 def select_genre(rows: list[tuple], ) -> tuple[int, str]:
     """
-    Запрашивает жанр из ранее полученного списка.
+    Prompt for a genre from the previously loaded list.
 
     Returns:
-        Кортеж (genre_id, genre_name).
+        Tuple (genre_id, genre_name).
     """
 
     while True:

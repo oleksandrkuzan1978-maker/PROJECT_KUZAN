@@ -1,9 +1,9 @@
 """
-Хранение и чтение истории поисковых запросов в MongoDB.
+Store and retrieve search history in MongoDB.
 
-Модуль сохраняет параметры выполненных поисков, возвращает
-наиболее популярные запросы и последние записи истории.
-Ошибки MongoDB передаются вызывающему уровню для обработки.
+This module saves search parameters and returns
+the most popular and most recent searches.
+MongoDB errors propagate to the caller.
 """
 
 import logging
@@ -18,19 +18,19 @@ from database.mongo_connection import (
 logger = logging.getLogger(__name__)
 
 
-# Ф-ция сохранения результата SQL-запроса в базе данных MongoDB
+# Save SQL search results to MongoDB
 @mongo_errors
 def save_query(*args) -> None:
     """
-    Сохраняет поисковый запрос в MongoDB.
+    Save a search to MongoDB.
   Args:
         search_type:
-            Вид поиска, например ``by_name`` или
+            Search type, such as ``by_name`` or
             ``by_genre_years``.
         query:
-            Словарное представление параметров поиска.
+            Search parameters as a dictionary.
         total:
-            Количество найденных по запросу фильмов.
+            Number of matching movies.
     """
 
     search_type, query, total = args
@@ -48,17 +48,17 @@ def save_query(*args) -> None:
         collection.insert_one(document)
 
     if collections:
-        logger.info("Поисковый запрос сохранён в MongoDB")
+        logger.info("Search saved to MongoDB")
     else:
-        logger.info("История поиска отключена в настройках")
+        logger.info("Search history disabled in settings")
 
 
-"""************************ Возвращаем запросы ***************************"""
+"""************************ Retrieve searches ***************************"""
 
 
 @mongo_errors
 def get_top_queries(limit: int = 5):
-    """Возвращает наиболее популярные поисковые запросы."""
+    """Return the most popular searches."""
 
     collection = get_read_collection()
 
@@ -85,7 +85,7 @@ def get_top_queries(limit: int = 5):
 
 @mongo_errors
 def get_last_queries(limit: int = 5):
-    """Возвращает последние уникальные поисковые запросы."""
+    """Return the most recent distinct searches."""
 
     collection = get_read_collection()
 
@@ -94,14 +94,14 @@ def get_last_queries(limit: int = 5):
 
     return list(
         collection.aggregate([
-            # Сначала новые запросы
+            # Newest searches first
             {
                 "$sort": {
                     "created_at": -1,
                 }
             },
 
-            # Объединяем одинаковые запросы
+            # Group identical searches
             {
                 "$group": {
                     "_id": "$query",
@@ -111,20 +111,20 @@ def get_last_queries(limit: int = 5):
                 }
             },
 
-            # После группировки порядок не гарантирован,
-            # поэтому снова сортируем
+            # Grouping can change the order,
+            # so sort again
             {
                 "$sort": {
                     "created_at": -1,
                 }
             },
 
-            # Берём пять последних уникальных запросов
+            # Take the five most recent distinct searches
             {
                 "$limit": limit,
             },
 
-            # Не возвращаем техническое поле _id
+            # Exclude the internal field _id
             {
                 "$project": {
                     "_id": 0,

@@ -1,12 +1,12 @@
-"""Управление консольным интерфейсом приложения поиска фильмов.
+"""Manage the movie search console interface.
 
-Модуль отображает главное меню, запускает поиск фильмов по названию
-или по жанру и диапазону лет и связывает пользовательский интерфейс
-с сервисами MySQL и MongoDB.
+This module displays the main menu, runs searches by title
+or by genre and year range, and connects the interface
+to MySQL and MongoDB.
 
-Получение и проверка пользовательского ввода, постраничный вывод
-результатов и отображение истории запросов делегированы отдельным
-модулям пакета :mod:`ui`.
+Separate modules handle input validation
+pagination and search history display
+within the package :mod:`ui`.
 """
 
 import logging
@@ -39,28 +39,28 @@ from utils.exceptions import ServiceUnavailableError
 
 logger = logging.getLogger(__name__)
 
-db_name = dbconfig.get("database", "unknown")  # По умолчанию get возвращает "unknown"
+db_name = dbconfig.get("database", "unknown")  # The default value is "unknown"
 
-logger.info("Запуск консольного интерфейса")
+logger.info("Starting console interface")
 
-init(autoreset=True)  # Для разноцветного ввода
+init(autoreset=True)  # Enable colored input
 
 
 def get_user_input() -> None:
     """
-        Запускает главное меню консольного приложения.
+        Run the main console menu.
 
-        Показывает доступные действия, получает команду пользователя
-        и запускает соответствующий обработчик поиска или просмотра
-        истории. Обрабатывает ошибки MySQL и MongoDB, показывая
-        пользователю понятное сообщение.
+        Display available actions, read the user command
+        and dispatch to the appropriate search or history
+        handler. Report MySQL and MongoDB errors
+        in plain language.
 
         Raises:
             SystemExit:
-                Если пользователь ввёл команду «q».
+                If the user enters "q".
         """
 
-    logger.info("Запущен модуль пользовательского ввода")
+    logger.info("Starting user input module")
 
     print(Fore.YELLOW + f"\n=== Application {db_name.upper()} Film Search ===")
     print(Fore.YELLOW + "___ Find movies for every taste ___")
@@ -88,9 +88,9 @@ q - 🚪   Exit """
             + Style.RESET_ALL
             + Fore.WHITE
         )
-        clear_screen()  # Очистка экрана
+        clear_screen()  # Clear the screen
         print()
-        action = actions.get(choice) # Выбор ф-ции из actions по команде пользователя
+        action = actions.get(choice) # Look up the action for the user command
 
         if action is None:
             print(
@@ -101,7 +101,7 @@ q - 🚪   Exit """
 
         try:
 
-            result = action() # Вызов ф-ции, выбранной из словаря actions
+            result = action() # Call the selected function from actions
 
             if result == "exit":
                 return
@@ -109,7 +109,7 @@ q - 🚪   Exit """
         except ServiceUnavailableError as error:
             if error.service != "MongoDB":
                 logger.exception(
-                    "Внешний сервис недоступен: %s",
+                    "External service unavailable: %s",
                     error.service,
                 )
                 print(
@@ -122,7 +122,7 @@ q - 🚪   Exit """
             raise
 
         except mysql.connector.Error:
-            logger.exception("Ошибка БД в консольном интерфейсе")
+            logger.exception("Database error in the console interface")
             print(
                 Fore.RED
                 + "Error accessing the database. Please try again later."
@@ -136,13 +136,13 @@ q - 🚪   Exit """
 
 
 def save_query_safely(*args) -> None:
-    """Сохраняет историю, не прерывая основной поиск при ошибке MongoDB."""
+    """Save history without interrupting searches if MongoDB fails."""
     try:
 
         save_query(*args)
 
     except ServiceUnavailableError:
-        logger.exception("MongoDB недоступна: история не сохранена")
+        logger.exception("MongoDB unavailable. Search history was not saved")
         print(
             Fore.YELLOW
             + "Warning: MongoDB is unavailable. "
@@ -150,7 +150,7 @@ def save_query_safely(*args) -> None:
         )
 
     except PyMongoError:
-        logger.exception("Не удалось сохранить историю поиска в MongoDB")
+        logger.exception("Could not save search history to MongoDB")
         print(
             Fore.YELLOW
             + "Warning: Could not save search history."
@@ -158,35 +158,35 @@ def save_query_safely(*args) -> None:
 
 
 def handle_name_search() -> str | None:
-    """Выполняет сценарий поиска фильмов по названию.
+    """Run a movie title search.
 
-        Запрашивает название фильма, получает количество совпадений,
-        сохраняет параметры успешного поиска в MongoDB и запускает
-        постраничное отображение найденных фильмов.
+        Ask for a movie title, count matches,
+        save successful search parameters to MongoDB and display
+        the matching movies one page at a time.
 
         Returns:
-            Результат постраничной навигации:
+            Pagination result:
 
-            - ``"search"`` — изменить поисковый запрос;
-            - ``"menu"`` — вернуться в главное меню;
-            - ``"exit"`` — завершить приложение;
-            - ``None`` — если фильмы не найдены.
+            - ``"search"`` — change the search query;
+            - ``"menu"`` — return to the main menu;
+            - ``"exit"`` — exit the application;
+            - ``None`` — if no movies match.
 
         Raises:
             ServiceUnavailableError:
-                Если MySQL недоступен.
+                If MySQL is unavailable.
             mysql.connector.Error:
-                Если при работе с MySQL произошла другая ошибка.
+                If another MySQL error occurs.
         """
 
-    logger.info("Пользователь выбрал поиск по названию фильма")
+    logger.info("User selected title search")
     while True:
         name = input_any("\nEnter the movie title: ")
 
         total = count_films_by_name(name)
 
         logger.info(
-            "Поиск по названию выполнен: total=%d",
+            "Title search completed: total=%d",
             total,
         )
         by_name = {"keyword": f"{name}"}
@@ -206,11 +206,11 @@ def handle_name_search() -> str | None:
             title=title,
         )
         if result == "search":
-            # Повторяется цикл, снова запрашивается название
+            # Repeat the loop and ask for another title
             continue
         if result == "exit":
             return "exit"
-        return None # Команда "menu"
+        return None # Command "menu"
 
 
 
@@ -220,15 +220,15 @@ def display_genres(
         min_year: int,
         max_year: int,
 ) -> None:
-    """Выводит список доступных жанров в виде таблицы.
+    """Display available genres in a table.
 
     Args:
         rows:
-            Строки с идентификаторами и названиями жанров.
+            Rows containing genre IDs and names.
         headers:
-            Названия столбцов таблицы.
+            Table column names.
         min_year, max_year:
-            Граничные года диапазона поиска в базе данных.
+            Year limits in the database.
     """
     print(Fore.YELLOW + "\n====== List of genres =====")
     print(tabulate(rows, headers=headers, tablefmt="psql"))
@@ -243,29 +243,29 @@ def display_genres(
 
 
 def handle_genre_search() -> str | None:
-    """Управляет поиском фильмов по жанру и диапазону лет.
+    """Manage searches by genre and year range.
 
-        При входе загружает список жанров из MySQL и повторно использует
-        его в течение всего сценария. Пользователь может изменять годы,
-        жанр либо оба параметра без повторного запроса списка жанров.
+        Load the genre list from MySQL once and reuse
+        it throughout the session. Users can change the years,
+        the genre or both without reloading the list.
 
-        Для каждого набора параметров функция получает количество
-        совпадений, сохраняет успешный запрос в истории и запускает
-        постраничное отображение результатов.
+        For each set of parameters, count the
+        matches, save successful searches and display
+        the results one page at a time.
 
         Returns:
-            ``"exit"``, если пользователь завершил приложение, или
-            ``None`` при возврате в главное меню.
+            ``"exit"``, if the user exits the application, or
+            ``None`` when returning to the main menu.
 
         Raises:
             ServiceUnavailableError:
-                Если MySQL недоступен.
+                If MySQL is unavailable.
             mysql.connector.Error:
-                Если при работе с MySQL произошла другая ошибка.
+                If another MySQL error occurs.
         """
-    logger.info("Пользователь выбрал поиск по жанру и годам")
+    logger.info("User selected genre and year search")
 
-    # Единственный запрос списка жанров в рамках этого меню
+    # Load the genre list only once for this menu
     rows, headers = get_genres()
 
     min_year, max_year = get_release_year_range()
@@ -305,7 +305,7 @@ def handle_genre_search() -> str | None:
             total = 0
 
         logger.info(
-            "Поиск по жанру и годам выполнен: "
+            "Genre and year search completed: "
             "genre_id=%d, years=%d-%d, total=%d",
             genre_id,
             year_from,

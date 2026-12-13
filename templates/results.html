@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 
 {% block title %}
-    Результаты поиска — Sakila Movie Search
+    Search results — Sakila Movie Search
 {% endblock %}
 
 {% block content %}
     <header class="bg-primary text-white py-4">
         <div class="container">
             <h1 class="h2 fw-bold mb-2">
-                Результаты поиска
+                Search results
             </h1>
 
             <p class="mb-0">
@@ -49,14 +49,14 @@
                        gap-3 mt-4"
             >
                 <div>
-                    <strong>Найдено:</strong> {{ total }}
+                    <strong>Movies found:</strong> {{ total }}
                     <br>
                     <span class="text-secondary">
-                        Страница {{ page }} из {{ total_pages }}
+                        Page {{ page }} of {{ total_pages }}
                     </span>
                 </div>
 
-                <nav aria-label="Навигация по результатам">
+                <nav aria-label="Results navigation">
                     <div class="d-flex flex-column align-items-md-end gap-2">
                         <div class="btn-group">
                             {% if previous_url %}
@@ -64,14 +64,14 @@
                                     href="{{ previous_url }}"
                                     class="btn btn-outline-primary"
                                 >
-                                    ← Предыдущие 10
+                                    ← Previous 10
                                 </a>
                             {% else %}
                                 <button
                                     class="btn btn-outline-secondary"
                                     disabled
                                 >
-                                    ← Предыдущие 10
+                                    ← Previous 10
                                 </button>
                             {% endif %}
 
@@ -80,14 +80,14 @@
                                     href="{{ next_url }}"
                                     class="btn btn-primary"
                                 >
-                                    Следующие 10 →
+                                    Next 10 →
                                 </a>
                             {% else %}
                                 <button
                                     class="btn btn-secondary"
                                     disabled
                                 >
-                                    Следующие 10 →
+                                    Next 10 →
                                 </button>
                             {% endif %}
                         </div>
@@ -107,7 +107,7 @@
                             {% endfor %}
 
                             <label for="page-number" class="form-label mb-0">
-                                Перейти к странице
+                                Go to page
                             </label>
 
                             <input
@@ -119,12 +119,12 @@
                                 min="1"
                                 max="{{ total_pages }}"
                                 required
-                                aria-label="Номер страницы"
+                                aria-label="Page number"
                                 style="width: 5.5rem"
                             >
 
                             <button type="submit" class="btn btn-outline-primary">
-                                Перейти
+                                Go
                             </button>
                         </form>
                     </div>
@@ -133,7 +133,7 @@
         {% else %}
 
          <div class="alert alert-warning">
-            По заданным параметрам фильмы не найдены.
+            No movies found for these criteria.
 
             <div class="mt-2">
                 <strong>{{ search_description }}</strong>
@@ -145,7 +145,7 @@
 
         <div class="mt-4">
             <a href="/" class="btn btn-outline-primary">
-                Вернуться к поиску
+                Back to search
             </a>
         </div>
     </section>

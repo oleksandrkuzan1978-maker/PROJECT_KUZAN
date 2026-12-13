@@ -1,5 +1,5 @@
-"""Веб-интерфейс приложения поиска фильмов на FastAPI."""
-# Запуск для разработки: python -m uvicorn app:app --reload
+"""FastAPI web interface for movie search."""
+# Run in development: python -m uvicorn app:app --reload
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Управляет клиентами MongoDB в течение работы веб-приложения."""
+    """Manage MongoDB clients for the lifetime of the web application."""
 
     try:
         open_mongo_connections()
@@ -67,7 +67,7 @@ def render_error_page(
     title: str,
     message: str,
 ):
-    """Формирует HTML-страницу с сообщением об ошибке."""
+    """Render an HTML error page."""
 
     return templates.TemplateResponse(
         request=request,
@@ -86,12 +86,12 @@ def handle_http_exception(
     request: Request,
     exception: HTTPException,
 ):
-    """Отображает ошибки пользовательского HTTP-запроса."""
+    """Display HTTP request errors."""
 
     return render_error_page(
         request,
         status_code=exception.status_code,
-        title="Ошибка запроса",
+        title="Request error",
         message=str(exception.detail),
     )
 
@@ -101,19 +101,19 @@ def handle_validation_error(
     request: Request,
     exception: RequestValidationError,
 ):
-    """Обрабатывает неверные типы и значения параметров."""
+    """Handle invalid parameter types and values."""
 
     logger.warning(
-        "Некорректные параметры веб-запроса: %s",
+        "Invalid web request parameters: %s",
         exception.errors(),
     )
 
     return render_error_page(
         request,
         status_code=422,
-        title="Некорректные параметры",
+        title="Invalid parameters",
         message=(
-            "Проверьте введённые значения и повторите запрос."
+            "Check your entries and try again."
         ),
     )
 
@@ -123,20 +123,20 @@ def handle_service_unavailable(
     request: Request,
     exception: ServiceUnavailableError,
 ):
-    """Обрабатывает недоступность MySQL или MongoDB."""
+    """Handle outages of MySQL or MongoDB."""
 
     logger.error(
-        "Внешний сервис недоступен: %s",
+        "External service unavailable: %s",
         exception.service,
     )
 
     return render_error_page(
         request,
         status_code=503,
-        title="Сервис временно недоступен",
+        title="Service temporarily unavailable",
         message=(
-            f"Не удалось обратиться к сервису "
-            f"{exception.service}. Попробуйте позже."
+            f"Could not reach "
+            f"{exception.service}. Please try again later."
         ),
     )
 
@@ -146,19 +146,19 @@ def handle_mysql_error(
     request: Request,
     exception: mysql.connector.Error,
 ):
-    """Обрабатывает ошибки выполнения операций MySQL."""
+    """Handle errors during MySQL operations."""
 
     logger.error(
-        "Ошибка MySQL в веб-приложении: %s",
+        "MySQL error in the web application: %s",
         exception,
     )
 
     return render_error_page(
         request,
         status_code=500,
-        title="Ошибка базы данных",
+        title="Database error",
         message=(
-            "Не удалось выполнить запрос к базе фильмов."
+            "Could not query the movie database."
         ),
     )
 
@@ -168,30 +168,30 @@ def handle_mongodb_error(
     request: Request,
     exception: PyMongoError,
 ):
-    """Обрабатывает ошибки чтения истории из MongoDB."""
+    """Handle history read errors from MongoDB."""
 
     logger.error(
-        "Ошибка MongoDB в веб-приложении: %s",
+        "MongoDB error in the web application: %s",
         exception,
     )
 
     return render_error_page(
         request,
         status_code=503,
-        title="История временно недоступна",
+        title="Search history temporarily unavailable",
         message=(
-            "Не удалось получить историю поисковых запросов."
+            "Could not retrieve search history."
         ),
     )
 
 
 def save_query_safely(*args) -> None:
-    """Сохраняет историю, не прерывая поиск при ошибке MongoDB."""
+    """Save history and allow searches to continue if MongoDB fails."""
 
     try:
         save_query(*args)
     except (ServiceUnavailableError, PyMongoError):
-        logger.exception("Не удалось сохранить историю поиска")
+        logger.exception("Could not save search history")
 
 
 def format_genre_history_query(
@@ -199,21 +199,21 @@ def format_genre_history_query(
         year_from: int,
         year_to: int,
 ) -> dict[str, str]:
-    """Формирует описание поиска по жанру и годам для сохранения в истории.
+    """Describe a genre and year search for the search history.
 
-        Если границы диапазона совпадают, формирует описание одного года.
-        В остальных случаях указывает начальный и конечный годы.
+        Use a single year if both endpoints match.
+        Otherwise include both the start and end years.
 
         Args:
             genre:
-                Название выбранного жанра.
+                Selected genre name.
             year_from:
-                Начальный год диапазона.
+                Start year.
             year_to:
-                Конечный год диапазона.
+                End year.
 
         Returns:
-            Словарь с названием жанра и выбранным периодом.
+            Dictionary containing the genre name and selected period.
         """
 
     if year_from == year_to:
@@ -229,7 +229,7 @@ def format_genre_history_query(
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
-    """Отображает главную страницу с параметрами поиска."""
+    """Render the home page with search options."""
 
     genre_rows, _ = get_genres()
     min_year, max_year = get_release_year_range()
@@ -257,14 +257,14 @@ def index(request: Request):
 def genre_year_range(
     genre_id: int,
 ) -> dict[str, int]:
-    """Возвращает доступный диапазон годов выбранного жанра."""
+    """Return the available year range for the selected genre."""
 
     min_year, max_year = get_release_year_category(genre_id)
 
     if min_year is None or max_year is None:
         raise HTTPException(
             status_code=404,
-            detail="Для выбранного жанра фильмы не найдены.",
+            detail="No movies found for the selected genre.",
         )
 
     return {
@@ -283,7 +283,7 @@ def search(
     year_to: str | None = None,
     page: int = Query(default=1, ge=1),
 ):
-    """Выполняет поиск и отображает страницу результатов."""
+    """Run a search and display a page of results."""
 
     if search_type == "name":
         title = title.strip()
@@ -291,7 +291,7 @@ def search(
         if not title:
             raise HTTPException(
                 status_code=400,
-                detail="Название фильма не введено.",
+                detail="Enter a movie title.",
             )
 
         total = count_films_by_name(title)
@@ -303,7 +303,7 @@ def search(
             offset,
         )
 
-        search_description = f"По названию: {title}"
+        search_description = f"By title: {title}"
         pagination_params = {
             "search_type": search_type,
             "title": title,
@@ -327,7 +327,7 @@ def search(
         ):
             raise HTTPException(
                 status_code=400,
-                detail="Жанр и диапазон годов не указаны.",
+                detail="Select a genre and enter a year range.",
             )
 
         year_from = year_from.strip()
@@ -341,7 +341,7 @@ def search(
         ):
             raise HTTPException(
                 status_code=400,
-                detail="Каждый год должен состоять ровно из четырёх цифр.",
+                detail="Each year must contain exactly four digits.",
             )
 
         requested_year_from = int(year_from)
@@ -351,7 +351,7 @@ def search(
             raise HTTPException(
                 status_code=400,
                 detail=(
-                    "Начальный год не должен быть больше конечного."
+                    "Start year must be less than or equal to end year."
                 ),
             )
 
@@ -360,7 +360,7 @@ def search(
         if min_year is None or max_year is None:
             raise HTTPException(
                 status_code=400,
-                detail="Для выбранного жанра фильмы не найдены.",
+                detail="No movies found for the selected genre.",
             )
 
         years_overlap = not (
@@ -379,7 +379,7 @@ def search(
         if genre is None:
             raise HTTPException(
                 status_code=400,
-                detail="Выбранный жанр отсутствует.",
+                detail="The selected genre does not exist.",
             )
 
         if years_overlap:
@@ -410,8 +410,8 @@ def search(
         )
 
         search_description = (
-            f"Жанр: {history_query['genre']}, "
-            f"годы: {history_query['years']}"
+            f"Genre: {history_query['genre']}, "
+            f"years: {history_query['years']}"
         )
         pagination_params = {
             "search_type": search_type,
@@ -435,7 +435,7 @@ def search(
     if page > total_pages:
         raise HTTPException(
             status_code=404,
-            detail="Страница результатов не найдена.",
+            detail="Results page not found.",
         )
 
     previous_url = None
@@ -470,7 +470,7 @@ def search(
 
 @app.get("/popular", response_class=HTMLResponse)
 def popular_queries(request: Request):
-    """Отображает пять наиболее популярных поисковых запросов."""
+    """Show the five most popular searches."""
 
     queries = get_top_queries(limit=5)
 
@@ -494,7 +494,7 @@ def popular_queries(request: Request):
 
 @app.get("/recent", response_class=HTMLResponse)
 def recent_queries(request: Request):
-    """Отображает пять последних поисковых запросов."""
+    """Show the five most recent searches."""
 
     queries = get_last_queries(limit=5)
 
