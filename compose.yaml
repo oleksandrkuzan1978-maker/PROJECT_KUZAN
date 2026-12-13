@@ -1,0 +1,146 @@
+name: project-kuzan
+
+services:
+
+  # ========================================
+  # MySQL database
+  # ========================================
+
+  mysql:
+    image: mysql:8.4
+
+    container_name: kuzan-mysql
+
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?required}
+      MYSQL_USER: ${MYSQL_USER:?required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql:/docker-entrypoint-initdb.d:ro
+
+    networks:
+      - kuzan_network
+
+    healthcheck:
+      test: >-
+          MYSQL_PWD="$${MYSQL_PASSWORD}"
+          mysql -h 127.0.0.1
+          -u"$${MYSQL_USER}"
+          "$${MYSQL_DATABASE}"
+          -Nse "SELECT COUNT(*) FROM film"
+          | grep -Eq '^[1-9][0-9]*$'
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+
+  # ========================================
+  # MongoDB database
+  # ========================================
+
+  mongodb:
+    image: mongo:8.0
+
+    container_name: kuzan-mongodb
+
+    restart: unless-stopped
+
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?required}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?required}
+
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:?required}
+
+      MONGO_DATABASE: ${MONGO_DATABASE:?required}
+      MONGO_COLLECTION: ${MONGO_COLLECTION:?required}
+      MONGO_USER: ${MONGO_USER:?required}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:?required}
+
+    volumes:
+      - mongodb_data:/data/db
+      - ./docker/mongodb:/docker-entrypoint-initdb.d:ro
+
+    networks:
+      - kuzan_network
+
+    healthcheck:
+      test: >-
+          mongosh --quiet --host mongodb
+          --eval '
+          const d = db.getSiblingDB(process.env.MONGO_DATABASE);
+          d.auth(process.env.MONGO_USER, process.env.MONGO_PASSWORD);
+          quit(d.getCollectionNames().includes(
+          process.env.MONGO_COLLECTION) ? 0 : 1)'
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+
+
+  # ========================================
+  # Python application
+  # ========================================
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+
+    container_name: kuzan-app
+
+    restart: unless-stopped
+
+    environment:
+      MYSQL_HOST: ${MYSQL_HOST}
+      MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+      MONGO_HOST: ${MONGO_HOST}
+      MONGO_PORT: ${MONGO_PORT}
+      MONGO_DATABASE: ${MONGO_DATABASE}
+      MONGO_COLLECTION: ${MONGO_COLLECTION}
+      MONGO_USER: ${MONGO_USER}
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+      mongodb:
+        condition: service_healthy
+
+    networks:
+      - kuzan_network
+
+
+# ==========================================
+# Persistent storage
+# ==========================================
+
+volumes:
+
+  mysql_data:
+
+  mongodb_data:
+
+
+# ==========================================
+# Internal Docker network
+# ==========================================
+
+networks:
+
+  kuzan_network:
+    driver: bridge

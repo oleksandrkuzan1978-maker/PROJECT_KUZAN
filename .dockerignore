@@ -1,0 +1,39 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+
+# Git
+.git/
+.gitignore
+
+# Local database credentials
+config/
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+
+# Documentation
+docs/
+README.md
+
+# Database initialization files
+docker/mysql/
+docker/mongodb/
+
+# Local artifacts
+*.zip
+*.bak
+*.dump

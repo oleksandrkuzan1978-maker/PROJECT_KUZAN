@@ -1,7 +1,43 @@
+# Local configuration
 config/
-logs/
-__pycache__/
-*db
-.idea/
-.venv
+.env
+.env.*
 
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+logs/
+*.log
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+
+# Local database downloads
+docker/mysql/*.sql
+*.zip
+
+# Operating system
+.DS_Store
+Thumbs.db
